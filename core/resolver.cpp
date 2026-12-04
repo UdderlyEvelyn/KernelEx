@@ -531,6 +531,10 @@ PROC WINAPI ExportFromOrdinal(IMTE_KEX* target, MODREF* caller, BOOL is_static, 
 
 	if (!ret && is_static)
 	{
+		/* Kex22 26pre2 (binary delta) adds missing-API skip/stub reporting:
+		 *   "%s is linked to missing export %s : %s" / "%s has called missing function %s : %s"
+		 * and exits via ExitProcess(0x78) on called missing stub (see docs/binary-analysis.md).
+		 * TODO: port full 26pre2 resolver stub behavior once source is recovered/reconstructed. */
 		DBGPRINTF(("%s: unresolved export %s:%d\n", 
 				((*ppmteModTable)[caller->mteIndex])->pszModName,
 				target->pszModName, ordinal));

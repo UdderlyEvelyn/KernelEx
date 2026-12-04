@@ -82,3 +82,32 @@ The following were preserved but not reconstructed as source changes in this pas
 2. Disassemble `VKrnlEx.vxd` exports/services and diff against `vxd/` sources (focus on control/ioctl paths referenced by core strings).
 3. For `kexbases.dll`/`kexbasen.dll`, use IDA/Ghidra/rizin on a Windows analysis host to map functions corresponding to newly-added apilist entries; port missing implementations into metaxor module files.
 4. Compare 2019/2020 auxiliary `psapi.dll`/`uxtheme.dll` exports to `auxiliary/` source to identify missing APIs.
+
+## Kex22 26pre2 (target binary delta)
+
+Source: `updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z` (readme: "KernelEx 2022 v4.22.26 Preview #2").
+
+### Readme-stated changes
+- Requires KernelEx 4.5.2 plus 4.5.2016.18 full update already installed.
+- Preview #2: removed one extra warning dialog.
+- Preview #2: calls ExitProcess instead of ExitThread to prevent app hang.
+- KernelEx.dll Core resolver can skip all missing API's. Dummy Kexstubs definitions no longer required.
+- New version format with Sheet.dll updated to correctly display old and new formats.
+- Kstub825 now supports ordinal stub definitions (see Kstub825.ini).
+
+### Binary diff (KernelEx.dll 4.5.2019.24 -> 26pre2)
+
+Exports added (+5): `kexDbgDumpAppSettings`, `kexDbgDumpConfigurations`, `kexDbgDumpImtes`, `kexInit`, `kexUninit` (46 total vs 41).
+
+New strings (evidence): `%s has called missing function %s : %s`, `%s is linked to missing export %s : %s`, `%s: unresolved export %s:%d`, `%s: unresolved export %s:%s hint:%d`, `%s: invalid pattern`, `%s: pattern not found`, `%s: pattern not unique, found occurrences: %d`.
+
+Disassembly anchors (26pre2 imagebase 0xbfa00000, objdump pei-i386):
+- `kexInit` @ RVA 0x6062: refcounted init (global at ds:0xbfa38250), loads apilibs/config/merges; returns incremented count.
+- `kexUninit` @ RVA 0x610b: refcounted uninit; cleanup when count reaches 0.
+- `kexGetKEXVersion` @ RVA 0x58b6: returns constant `0x04161A02`.
+- Missing-function handler references string VA 0xbfa0e178 (`%s has called missing function %s : %s`) at code around fileoff 0x74c1; formats message then calls ExitProcess(0x78) (confirms "ExitProcess instead of ExitThread" and missing-API reporting stub behavior).
+
+### Reintegration status
+- Source already contains `kexInit`/`kexUninit`/`kexDbgDump*` symbols (core/main.cpp, core/debugproto.h) but implementation shape differs from 26pre2 binary.
+- `core/resolver.cpp` currently logs unresolved exports only (`DBGPRINTF` for ordinal/name unresolved export) and returns NULL for static misses; it does not contain the 26pre2 missing-function-called stub/ExitProcess(0x78) path. This is the primary resolver reintegration target.
+- Kstub825 ordinal-stub support and sheet version-format changes are not yet ported (binaries preserved in attachments).
