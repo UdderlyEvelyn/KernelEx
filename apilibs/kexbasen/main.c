@@ -1,6 +1,7 @@
 /*
- *  KernelEx
+ *  main.c
  *  Copyright (C) 2008, Xeno86
+ *  Copyright (C) 2014, jumper
  *
  *  This file is part of KernelEx source code.
  *
@@ -20,7 +21,6 @@
  */
 
 #include "common.h"
-#include "unifwd.h"
 #include "kexcoresdk.h"
 #include "kernel32/_kernel32_apilist.h"
 #include "gdi32/_gdi32_apilist.h"
@@ -35,12 +35,11 @@
 #include "ws2_32/_ws2_32_apilist.h"
 #include "ole32/_ole32_apilist.h"
 #include "cryptui/_cryptui_apilist.h"
+#include "oleaut32/_oleaut32_apilist.h"
 #include "ntdll/_ntdll_apilist.h"
-#include "netapi32/_netapi32_apilist.h"
-#include "unicows/_unicows_apilist.h"
 //#include "/__apilist.h"
 
-static apilib_api_table api_table[17];
+static apilib_api_table api_table[16];
 
 static void fill_apitable()
 {
@@ -57,9 +56,8 @@ static void fill_apitable()
 	api_table[10] = apitable_ws2_32;
 	api_table[11] = apitable_ole32;
 	api_table[12] = apitable_cryptui;
-	api_table[13] = apitable_ntdll;
-	api_table[14] = apitable_netapi32;
-	api_table[15] = apitable_unicows;
+	api_table[13] = apitable_oleaut32;
+	api_table[14] = apitable_ntdll;
 	//last entry is null terminator
 }
 
@@ -73,11 +71,10 @@ const apilib_api_table* get_api_table()
 
 static BOOL init()
 {
-	return common_init() && init_kernel32() && init_gdi32() && init_user32() 
-		&& init_advapi32() && init_comdlg32() && init_shell32() && init_rpcrt4() 
-		&& init_winspool() && init_shfolder() && init_winmm() && init_ws2_32()
-		&& init_ole32() && init_cryptui() && init_ntdll() && init_netapi32()
-		&& init_unicows();
+	return common_init  () && init_kernel32() && init_gdi32   () && init_user32() 
+	    && init_advapi32() && init_comdlg32() && init_shell32 () && init_rpcrt4() 
+	    && init_winspool() && init_shfolder() && init_winmm   () && init_ws2_32()
+	    && init_ole32   () && init_cryptui () && init_oleaut32() && init_ntdll ();
 }
 
 static void uninit()

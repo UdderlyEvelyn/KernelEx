@@ -1,0 +1,49 @@
+local_path,change_type,source_artifact,source_origin,method,evidence
+apilibs/CORE.INI,replaced,updates/jumper/2020-05-15/CORE.ini,malwarewatch Update (15.05.2020).7z,direct copy,byte-copied Core 20i
+apilibs/CORE.metaxor.ini,added,apilibs/CORE.INI (pre-replacement),metaxor/KernelEx baseline,direct copy,backup of original
+common/kexversion.h,added,updates/jumper/4.5.2019.24/kexversion.h,malwarewatch Update (4.5.2019.24).7z,direct copy,jumper version metadata
+apilibs/kexbases/Kernel32/_kernel32_apilist.c,adapted,updates/jumper/4.5.2019.24/_kernel32_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy+diff review,source snippet matches module path
+apilibs/kexbases/Kernel32/_kernel32_apilist.h,adapted,updates/jumper/4.5.2019.24/_kernel32_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy,paired header
+apilibs/kexbases/Kernel32/_kernel32_stubs.c,adapted,updates/jumper/4.5.2019.24/_kernel32_stubs.c,malwarewatch Update (4.5.2019.24).7z,direct copy+diff review,source snippet matches module path
+apilibs/kexbases/ntdll/_ntdll_apilist.c,adapted,updates/jumper/4.5.2019.24/_ntdll_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/ntdll/_ntdll_apilist.h,adapted,updates/jumper/4.5.2019.24/_ntdll_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy,paired header
+apilibs/kexbases/ntdll/_ntdll_stubs.c,adapted,updates/jumper/4.5.2019.24/_ntdll_stubs.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/ntdll/rtl.c,adapted,updates/jumper/4.5.2019.24/rtl.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/ntdll/RtlString.c,added,updates/jumper/4.5.2019.24/RtlString.c,malwarewatch Update (4.5.2019.24).7z,direct copy,new file from jumper package
+apilibs/kexbases/comctl32/_comctl32_apilist.c,adapted,updates/jumper/4.5.2019.24/_comctl32_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/comctl32/_comctl32_apilist.h,adapted,updates/jumper/4.5.2019.24/_comctl32_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy,paired header
+apilibs/kexbasen/netapi32/_netapi32_apilist.c,adapted,updates/jumper/4.5.2019.24/_netapi32_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy+path mapping,package header said kexbases\netapi32 but metaxor module is kexbasen/netapi32
+apilibs/kexbasen/netapi32/_netapi32_apilist.h,adapted,updates/jumper/4.5.2019.24/_netapi32_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy+path mapping,component match
+apilibs/kexbasen/netapi32/_netapi32_stubs.c,added,updates/jumper/4.5.2019.24/_netapi32_stubs.c,malwarewatch Update (4.5.2019.24).7z,direct copy+path mapping,file absent in metaxor netapi32 dir
+common/Debug.c,added,updates/jumper/4.5.2019.24/Debug.c,malwarewatch Update (4.5.2019.24).7z,direct copy,not wired into metaxor build
+common/common.h,patched,MSFN topic 173233 changelog (4.5.2015.8 2015-03-05),MSFN archived thread/manual extraction,manual edit,added ERROR_NS/NI/HRESULT_NI/STATUS_NI constants per changelog
+core/apiconfmgr.cpp,patched,MSFN topic 173233 changelog (4.5.2015.8 2015-03-06),MSFN archived thread/manual extraction,manual edit,ALLOC_CAPACITY 10->16 per changelog
+core/apilib.cpp,patched,MSFN topic 173233 changelog (4.5.2015.8 2015-03-06),MSFN archived thread/manual extraction,manual edit,ALLOC_CAPACITY 10->16 per changelog
+apilibs/kexbases/k32ord.lib,added,updates/jumper/4.5.2019.24/k32ord.lib,malwarewatch Update (4.5.2019.24).7z,direct copy,build support artifact
+apilibs/kexbasen/k32ord.lib,added,updates/jumper/4.5.2019.24/k32ord.lib,malwarewatch Update (4.5.2019.24).7z,direct copy,build support artifact
+docs/jumper-msfn-research.md,added,MSFN topics 173233/157173/173302 + malwarewatch artifacts,web research,manual synthesis,cites sources
+docs/provenance.md,added,all derived changes,this session,manual synthesis,provenance tracker
+docs/provenance-manifest.csv,added,all derived changes,this session,manual synthesis,machine-readable manifest
+docs/binary-analysis.md,added,updates/jumper binaries,objdump/strings/sha256sum/manual,manual analysis,binary evidence
+updates/jumper/**,added,malwarewatch kernelex mirror,https://dl.malwarewatch.org/software/features/kernelex/,download+extract,preserved original artifacts
+updates/jumper/KernelEx-4.5.2019.24-TMT.7z,added,/home/udders/Downloads/KernelEx-4.5.2019.24-TMT.7z,user-provided download,direct copy,original jumper/TMT package archive; content matches malwarewatch 4.5.2019.24 payload
+apilibs/kexbases/shell32/_shell32_apilist.c,adapted,updates/jumper/4.5.2019.24/_shell32_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,package header kexbases\shell32
+apilibs/kexbases/shell32/_shell32_apilist.h,adapted,updates/jumper/4.5.2019.24/_shell32_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbases/shell32/_shell32_stubs.c,adapted,updates/jumper/4.5.2019.24/_shell32_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,package header kexbases\shell32
+apilibs/kexbases/User32/_user32_apilist.c,adapted,updates/jumper/4.5.2019.24/_user32_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,metaxor had existing file; replaced with jumper version
+apilibs/kexbases/User32/_user32_apilist.h,adapted,updates/jumper/4.5.2019.24/_user32_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbases/User32/_user32_stubs.c,adapted,updates/jumper/4.5.2019.24/_user32_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,jumper stubs
+apilibs/kexbases/comctl32/syslink.c,adapted,updates/jumper/4.5.2019.24/syslink.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,comctl32 syslink update
+apilibs/kexbases/Kernel32/version.c,adapted,updates/jumper/4.5.2019.24/version.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,jumper version.c
+apilibs/kexbases/Kernel32/SignalObjectAndWait.c,added,updates/jumper/4.5.2019.24/SignalObjectAndWait.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\kernel32\SignalObjectAndWait.c
+apilibs/kexbases/Kernel32/Vista.c,added,updates/jumper/4.5.2019.24/Vista.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\kernel32\Vista.c
+apilibs/kexbasen/shell32/SHGetFolderPath.c,adapted,updates/jumper/4.5.2019.24/SHGetFolderPath.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header indicates kexbasen\shell32; jumper+Tihiy
+apilibs/kexbasen/shell32/_shell32_apilist.c,adapted,updates/jumper/4.5.2019.24/_shell32n_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,used _shell32n_apilist per header (kexbasen\shell32)
+apilibs/kexbasen/shell32/_shell32_apilist.h,adapted,updates/jumper/4.5.2019.24/_shell32n_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbasen/setupapi/_setupapi_apilist.c,added,updates/jumper/4.5.2019.24/_setupapi_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,new module dir (setupapi) per header
+apilibs/kexbasen/setupapi/_setupapi_apilist.h,added,updates/jumper/4.5.2019.24/_setupapi_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbasen/setupapi/setupapi_forwards.c,added,updates/jumper/4.5.2019.24/setupapi_forwards.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbasen\setupapi
+apilibs/kexbases/other/_other_apilist.c,added,updates/jumper/4.5.2019.24/_other_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\other
+apilibs/kexbases/other/_other_apilist.h,added,updates/jumper/4.5.2019.24/_other_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbases/other/_other_stubs.c,added,updates/jumper/4.5.2019.24/_other_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\other
+apilibs/**/_*_apilist.c (29 files),overlay,updates/jumper/4.5.2019.24/_apilist.24c.7z (extracted),MSFN topic 173233 page 45 "Updated api lists and source code inside. Kexbase.24c.7z" (jumper),extract+copy with case-insensitive dir mapping,authoritative source-release overlay; applied over metaxor/hatarch-compatible tree

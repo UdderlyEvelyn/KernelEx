@@ -1,0 +1,69 @@
+KernelEx v4.5.2015.5 by jumper
+2015-01-17
+
+Kexbasen new:
+ Ntdll:<77 crt apis> forwarded to Msvcrt, +one other
+
+---------------------------------------
+
+KernelEx v4.5.2015.4 by jumper
+2015-01-14
+
+Resources: simplified version.h-based update method
+Prep: FORWARD_TO support, better ordinal support, output cosmetics
+
+Kexcrt: debug messages upon NULL pointer to StrCpy()
+Kexbasen new:
+ Gdi32:GdiAlphaBlend=>Msimg32:AlphaBlend
+ Gdi32:GdiGradientFill=>Msimg32:GradientFill
+ Gdi32:GdiTransparentBlt=>Msimg32:TransparentBlt
+Kexbases stubs:
+ Kernel32:HeapQueryInformation=z5e ;Msvcr100
+ Ntdll:vDbgPrintExWithPrefix=t5 ;ReactOS 2014-06-11
+
+Now working without Kexstubs:
+ Qupzilla 1.1.5
+ Slimboat 1.1.50 (with QtWebKit4 4.7.4 from Qupzilla 1.1.5)
+ about 19 ReactOS DLLs
+
+---------------------------------------
+
+KernelEx v4.5.2015.3 by jumper
+2015-01-06
+
+kexcrt: StrCpy tweak
+Kexbasen: FORWARD_TO
+
+---------------------------------------
+
+KernelEx v4.5.2 by jumper
+2014-12-27
+
+Resources: updated all product and file versions and resource languages
+kexcrt: fixed level3 warnings, 64-bit returns no longer truncated to 32-bits
+Kexbasen: DLL delay loading standardized for simplicity and robustness
+Kexbases stubs:
+ Shell32:727/SHGetImageList
+ Kernel32:*ActCtx*	;See Kexstubs topic
+ Kernel32:*SList*	;Msvcr100
+
+---------------------------------------
+
+KernelEx v4.5.1 by jumper
+2014-12-19
+
+Resources: updated product and file versions
+Kexbasen: added Oleaut32 template
+Kexbasen stubs: Oleaut32:442/RegisterTypeLibForUser, 443/UnRegisterTypeLibForUser
+Kexbases fixes: Kernel32:VirtualProtect - don't let GCC apps disable write access
+Kexbases stubs: Shell32:727/SHGetImageList
+
+---------------------------------------
+
+KernelEx v4.5.0 by jumper
+2014-12-15
+
+rebuild of official 4.5.2 source
+
+---------------------------------------
+

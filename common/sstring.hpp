@@ -39,6 +39,7 @@ public:
 	{
 		len = strlen(src);
 		storage = new char[len + 1];
+        if (!storage) MessageBox (0, "storage #1 is NULL", 0, MB_ICONWARNING);
 		strcpy(storage, src);
 	}
 	
@@ -46,6 +47,7 @@ public:
 	{
 		len = src.len;
 		storage = new char[len + 1];
+        if (!storage) MessageBox (0, "storage #2 is NULL", 0, MB_ICONWARNING);
 		strcpy(storage, src.storage);
 	}
 	
@@ -59,6 +61,7 @@ public:
 		len = src.len;
 		delete [] storage;
 		storage = new char[len + 1];
+        if (!storage) MessageBox (0, "storage #3 is NULL", 0, MB_ICONWARNING);
 		strcpy(storage, src.storage);
 		return *this;
 	}
@@ -68,6 +71,7 @@ public:
 		len = strlen(src);
 		delete [] storage;
 		storage = new char[len + 1];
+        if (!storage) MessageBox (0, "storage #4 is NULL", 0, MB_ICONWARNING);
 		strcpy(storage, src);
 		return *this;
 	}

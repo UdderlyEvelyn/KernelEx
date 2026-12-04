@@ -1,7 +1,11 @@
 /*
+ * kexbases\comctl32\syslink.c
+ *
  * SysLink control
  *
  * Copyright 2004 - 2006 Thomas Weidenmueller <w3seek@reactos.com>
+ * Copyright 2010 Xeno86 <msfn.org>
+ * Copyright 2016 jumper <msfn.org>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -30,24 +34,30 @@
 #if defined(_WIN32_WINNT) && _WIN32_WINNT < 0x0600
 #undef _WIN32_WINNT
 #endif
+#ifndef _WIN32_WINNT
+#undef _WIN32_WINNT
 #define _WIN32_WINNT 0x0600 
+#endif
 
 #include "common.h"
 #include <commctrl.h>
 #include "../kernel32/_kernel32_apilist.h"
 #include "../user32/_user32_apilist.h"
 
-//comctl32 has StrCmpNIW, good enough for tag matching
-typedef int (WINAPI* CC361) (LPCWSTR,LPCWSTR,int);
-int WINAPI StrCmpNIW(LPCWSTR lpStr1,LPCWSTR lpStr2,int nChar)
-{
-	static CC361 StrCmpNIW_dld;
+/* PORTING STUFF */
+#ifdef _MSC_VER
+#pragma warning(disable:4002)
+#define TRACE() ((void)0)
+#define TRACE_() ((void)0)
+#define WARN() ((void)0)
+#define ERR() ((void)0)
+#else
+#define TRACE(...) do {} while(0)
+#define TRACE_(x) TRACE
+#define WARN(...) do {} while(0)
+#define ERR(...) do {} while(0)
+#endif
 
-	if (!StrCmpNIW_dld)
-		StrCmpNIW_dld = (CC361) kexGetProcAddress(GetModuleHandle("COMCTL32.DLL"),(LPSTR)361);
-	
-	return StrCmpNIW_dld(lpStr1,lpStr2,nChar);
-}
 
 BOOL WINAPI GetTextExtentExPointW_lame (HDC hdc, LPCWSTR lpszStr, int cchString, int nMaxExtent, 
                                         LPINT lpnFit, LPINT alpDx, LPSIZE lpSize)
@@ -76,8 +86,8 @@ BOOL WINAPI GetTextExtentExPointW_lame (HDC hdc, LPCWSTR lpszStr, int cchString,
 #define ReAlloc(x,y) recalloc(x,y)
 #define GetTextExtentExPointW(h,s,n,m,f,d,l) GetTextExtentExPointW_lame(h,s,n,m,f,d,l)
 #define lstrcpynW(x,y,z) lstrcpynW_new(x,y,z)
-#define RegisterClassW(x) RegisterClassW_NEW(x)
-#define DefWindowProcW(h,m,w,l) DefWindowProcW_NEW(h,m,w,l)
+#define RegisterClassW(x) RegisterClassW_new(x)
+#define DefWindowProcW(h,m,w,l) DefWindowProcW_new(h,m,w,l)
 /* END OF PORTING STUFF */
 
 typedef struct
@@ -179,7 +189,7 @@ static PDOC_ITEM SYSLINK_AppendDocItem (SYSLINK_INFO *infoPtr, LPCWSTR Text, UIN
 	Item = (PDOC_ITEM)Alloc(FIELD_OFFSET(DOC_ITEM, Text[textlen + 1]));
 	if(Item == NULL)
 	{
-		ERR_OUT("Failed to alloc DOC_ITEM structure!\n");
+		ERR("Failed to alloc DOC_ITEM structure!\n");
 		return NULL;
 	}
 
@@ -226,6 +236,14 @@ static VOID SYSLINK_ClearDoc (SYSLINK_INFO *infoPtr)
  * Parses the window text string and creates a document. Returns the
  * number of document items created.
  */
+
+#define StrCmpNIW(a,b,c) SL_PTCmp((PUINT)a,(PUINT)b)
+int WINAPI SL_PTCmp (PUINT p1, PUINT p2)
+{
+  if (*(WORD*)p2 == 0) return 0;
+  return (*p1|0x200020) - *p2 | SL_PTCmp(p1+1, p2+1);
+}
+
 static UINT SYSLINK_ParseText (SYSLINK_INFO *infoPtr, LPCWSTR Text)
 {
 	LPCWSTR current, textstart = NULL, linktext = NULL, firsttag = NULL;
@@ -358,7 +376,7 @@ CheckParameter:
 					Last = SYSLINK_AppendDocItem(infoPtr, textstart, firsttag - textstart, slText, Last);
 					if(Last == NULL)
 					{
-						ERR_OUT("Unable to create new document item!\n");
+						ERR("Unable to create new document item!\n");
 						return docitems;
 					}
 					docitems++;
@@ -373,7 +391,7 @@ CheckParameter:
 					Last = SYSLINK_AppendDocItem(infoPtr, linktext, linklen, slLink, Last);
 					if(Last == NULL)
 					{
-						ERR_OUT("Unable to create new document item!\n");
+						ERR("Unable to create new document item!\n");
 						return docitems;
 					}
 					docitems++;
@@ -452,7 +470,7 @@ CheckParameter:
 		Last = SYSLINK_AppendDocItem(infoPtr, textstart, textlen, CurrentType, Last);
 		if(Last == NULL)
 		{
-			ERR_OUT("Unable to create new document item!\n");
+			ERR("Unable to create new document item!\n");
 			return docitems;
 		}
 		if(CurrentType == slLink)
@@ -498,7 +516,7 @@ CheckParameter:
 		Last = SYSLINK_AppendDocItem(infoPtr, linktext, linklen, slText, Last);
 		if(Last == NULL)
 		{
-			ERR_OUT("Unable to create new document item!\n");
+			ERR("Unable to create new document item!\n");
 			return docitems;
 		}
 		docitems++;
@@ -518,7 +536,7 @@ static VOID SYSLINK_RepaintLink (const SYSLINK_INFO *infoPtr, const DOC_ITEM *Do
 
 	if(DocItem->Type != slLink)
 	{
-		ERR_OUT("DocItem not a link!\n");
+		ERR("DocItem not a link!\n");
 		return;
 	}
 
@@ -835,7 +853,7 @@ static VOID SYSLINK_Render (const SYSLINK_INFO *infoPtr, HDC hdc, PRECT pRect)
 					bl = NULL;
 					nBlocks = 0;
 
-					ERR_OUT("Failed to alloc DOC_TEXTBLOCK structure!\n");
+					ERR("Failed to alloc DOC_TEXTBLOCK structure!\n");
 					break;
 				}
 				n -= LineLen;
@@ -1000,7 +1018,7 @@ static HFONT SYSLINK_SetFont (SYSLINK_INFO *infoPtr, HFONT hFont, BOOL bRedraw)
 			}
 			else
 			{
-				ERR_OUT("Failed to create link font!\n");
+				ERR("Failed to create link font!\n");
 			}
 
 			SYSLINK_Render(infoPtr, hdc, &rcClient);
@@ -1099,7 +1117,7 @@ static LRESULT SYSLINK_SetItem (const SYSLINK_INFO *infoPtr, const LITEM *Item)
 
 	if(!(Item->mask & LIF_ITEMINDEX) || !(Item->mask & (LIF_FLAGSMASK)))
 	{
-		ERR_OUT("Invalid Flags!\n");
+		ERR("Invalid Flags!\n");
 		return FALSE;
 	}
 
@@ -1120,7 +1138,7 @@ static LRESULT SYSLINK_SetItem (const SYSLINK_INFO *infoPtr, const LITEM *Item)
 		}
 		else
 		{
-			ERR_OUT("Unable to allocate memory for link id\n");
+			ERR("Unable to allocate memory for link id\n");
 			return FALSE;
 		}
 	}
@@ -1137,7 +1155,7 @@ static LRESULT SYSLINK_SetItem (const SYSLINK_INFO *infoPtr, const LITEM *Item)
 		{
 			Free(szId);
 
-			ERR_OUT("Unable to allocate memory for link url\n");
+			ERR("Unable to allocate memory for link url\n");
 			return FALSE;
 		}
 	}
@@ -1185,7 +1203,7 @@ static LRESULT SYSLINK_GetItem (const SYSLINK_INFO *infoPtr, PLITEM Item)
 
 	if(!(Item->mask & LIF_ITEMINDEX) || !(Item->mask & (LIF_FLAGSMASK)))
 	{
-		ERR_OUT("Invalid Flags!\n");
+		ERR("Invalid Flags!\n");
 		return FALSE;
 	}
 

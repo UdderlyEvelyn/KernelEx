@@ -1,12 +1,9 @@
 LIBRARY psapi.dll BASE=0x7D020000
 EXPORTS
 	GetProcessFlags
-	_GetProcessId=GetProcessId
-	EnumDeviceDrivers
+	GetProcessId=GetProcessId_new
 	EnumProcesses
 	EnumProcessModules
-	GetDeviceDriverFileNameA
-	GetDeviceDriverFileNameW
 	GetModuleBaseNameA
 	GetModuleBaseNameW
 	GetModuleFileNameExA

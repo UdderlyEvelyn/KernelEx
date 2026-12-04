@@ -1,6 +1,7 @@
 /*
- *  KernelEx
+ *  prep.cpp
  *  Copyright (C) 2009-2010, Xeno86
+ *  Copyright (C) 2015, jumper
  *
  *  This file is part of KernelEx source code.
  *
@@ -132,21 +133,21 @@ void FileDeclParser::parse() throw(exception)
 	}
 
 	pos = 0;
-	while ((pos = buffer.find("FORWARD_TO_UNICOWS(", pos)) != string::npos)
+	while ((pos = buffer.find("FORWARD_TO", pos)) != string::npos)
 	{
 		size_t lfpos = buffer.find('\n', pos);
 		if (lfpos == string::npos)
 			break;
 
 		if (!is_containing_line_commented(pos))
-			parse_forward_to_unicows(buffer.substr(pos, lfpos - pos));
+			parse_forward_to(buffer.substr(pos, lfpos - pos));
 		pos = lfpos + 1;
 	}
 
 	int total_exports = exports_named.size() + exports_ordinal.size();
 	if (total_exports == 0)
 	{
-		cout << "File doesn't contain exports" << endl;
+		//cout << "File doesn't contain exports" << endl;
 		return;
 	}
 
@@ -283,15 +284,17 @@ void FileDeclParser::parse_make_export(const string& line) throw(exception)
 	}
 }
 
-void FileDeclParser::parse_forward_to_unicows(const string& line) throw(exception)
+void FileDeclParser::parse_forward_to(const string& line) throw(exception)
 {
-	size_t pos = line.find("FORWARD_TO_UNICOWS(");
+	size_t pos = line.find("(");
 	if (pos == string::npos)
-		throw Exception("FORWARD_TO_UNICOWS(");
-	pos += sizeof("FORWARD_TO_UNICOWS(") - 1;
+		throw Exception("Invalid FORWARD_TO tag: missing'('");
+	pos += sizeof("(") - 1;
 	size_t pos2 = line.find(')', pos);
 	if (pos2 == string::npos)
-		throw Exception("Invalid FORWARD_TO_UNICOWS tag");
+		throw Exception("Invalid FORWARD_TO tag: missing')'");
+	size_t pos3 = line.find(',', pos);
+	if (pos3 != string::npos && pos3 < pos2) pos2 = pos3;
 	string name = line.substr(pos, pos2 - pos);
 	export_entry_named ee;
 	ee.source_name = name + "_fwd";
@@ -517,6 +520,7 @@ bool is_uptodate_dir(const string& path)
 	while (!(file = ff.get_next_file()).empty())
 	{
 		_stat((path + file).c_str(), &st);
+    //cout << st.st_mtime << " > " << timestamp << " " << file << endl;
 		if (st.st_mtime > timestamp)
 			return false;
 	}
@@ -530,18 +534,13 @@ void work()
 	if (!dirlist)
 		throw Exception("Couldn't open dirlist");
 
-	{
-		struct _stat st;
-		if (_stat(".timestamp", &st) < 0)
-			timestamp = 0;
-		else
-			timestamp = st.st_mtime;
-	}
+	//cout << "---" << endl;
 
 	while (!dirlist.eof())
 	{
 		fstream out_file;
 		stringstream buf;
+		string folder;
 		string path;
 		string file;
 		FileFinder ff;
@@ -553,19 +552,36 @@ void work()
 		all_declarations.str("");
 
 		getline(dirlist, path);
+        folder = path;
 
 		//skip empty lines
 		if (path.empty())
 			continue;
 
+	  {
+		  struct _stat st;
+		  if (_stat((path+"\\_"+path+"_apilist.c").c_str(), &st) < 0) {
+			  cout << "Missing file: '_"+path+"_apilist.c'" << endl;
+			  continue;
+      }
+			timestamp = st.st_mtime;
+		  if (_stat((path+"\\_"+path+"_apilist.h").c_str(), &st) < 0) {
+			  cout << "Missing file: '_"+path+"_apilist.h'" << endl;
+			  continue;
+      }
+			if (timestamp > st.st_mtime) timestamp = st.st_mtime;
+	  }
+
 		path += '\\';
 
-		cout << "Processing directory: '" << path << '\'' << endl;
+		//cout << "--- Processing directory: " << path << " ---" << endl;
+
 		if (is_uptodate_dir(path))
 		{
-			cout << "Directory is up to date" << endl;
+			cout << path << " is up to date" << endl;
 			continue;
 		}
+		cout << path << " needs updating..." << endl;
 		
 		string patterns[] = { path + "*.c", path + "*.cpp" };
 		ff.search_for(patterns, sizeof(patterns)/sizeof(patterns[0]));
@@ -692,6 +708,8 @@ void work()
 				all_declarations.peek();
 				if (all_declarations.good())
 					out_file << all_declarations.rdbuf();
+			    if (all_exports_ordinal.begin() == all_exports_ordinal.end())
+                    out_file << endl << "#define " << folder+"_ordinal_apis NULL" << endl;
 			}
 			out_file << line;
 
@@ -704,14 +722,14 @@ void work()
 		out_file.close();
 		replace(file, file + ".tmp");
 
-		ofstream timestamp(".timestamp", ios::out | ios::trunc);
+		//cout << "---" << endl;
 	}
 
 }
 
 int main(int argc, char* argv[])
 {
-	cout << "KernelEx source preparser by Xeno86" << endl;
+	cout << "---KernelEx source preparser by Xeno86---" << endl;
 
 	if (argc > 2)
 	{
@@ -721,7 +739,7 @@ int main(int argc, char* argv[])
 	
 	if (argc == 2)
 	{
-		cout << "Processing project at: " << argv[1] << endl;
+		//cout << "Processing project at: " << argv[1] << endl;
 		if (!SetCurrentDirectory(argv[1]))
 		{
 			cout << "Failed to change directory" << endl;

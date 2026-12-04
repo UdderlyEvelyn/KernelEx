@@ -46,7 +46,7 @@ int kexInit()
 	if (init_count > 0)
 		return ++init_count;
 
-	DBGPRINTF(("KernelEx Core v%s by Xeno86 & Ley0k\n", VERSION_STR));
+	DBGPRINTF(("KernelEx Core v%s by Xeno86\n", KEXVERSION_STR ));
 	DBGPRINTF(("Initializing...\n"));
 
 	if (!internals_init())
@@ -234,34 +234,27 @@ BOOL APIENTRY PreDllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 extern "C"
 BOOL APIENTRY DllMain(HINSTANCE instance, DWORD reason, BOOL load_static)
 {
-	switch(reason)
+	if (reason == DLL_PROCESS_ATTACH && GetModuleHandle("MPREXE.EXE"))
 	{
-		case DLL_PROCESS_ATTACH:
+		//auto start if loaded by MPREXE
 
-			if(GetModuleHandle("MPREXE.EXE"))
-			{
-				//auto start if loaded by MPREXE
+		//load all other MPR services before further execution
+		load_MPRServices();
 
-				//load all other MPR services before further execution
-				load_MPRServices();
+		//initialize
+		if (!kexInit())
+			return FALSE;
 
-				//initialize
-				if (!kexInit())
-					return FALSE;
-
-				return TRUE;
-			}
-			break;
-		case DLL_PROCESS_DETACH:
-			//for additional safety - auto uninit on core unload
-			if (load_count((DWORD) instance) == 1 && init_count > 0)
-			{
-				init_count = 1;
-				kexUninit();
-			}
-			break;
+		return TRUE;
 	}
 
+	//for additional safety - auto uninit on core unload
+	if (reason == DLL_PROCESS_DETACH 
+			&& load_count((DWORD) instance) == 1 && init_count > 0)
+	{
+		init_count = 1;
+		kexUninit();
+	}
 	return TRUE;
 }
 

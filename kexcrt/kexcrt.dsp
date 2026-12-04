@@ -37,9 +37,9 @@ RSC=rc.exe
 # PROP Intermediate_Dir "obj"
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_MBCS" /D "_LIB" /YX /FD /c
-# ADD CPP /nologo /O2 /I "." /I "msvc" /D "_CTYPE_DISABLE_MACROS" /FD /Oi- /c
+# ADD CPP /nologo /W3 /O1 /I "." /I "msvc" /D "_CTYPE_DISABLE_MACROS" /FAcs /FR /YX /FD /O /Oi- /c
 # ADD BASE RSC /l 0x415 /d "NDEBUG"
-# ADD RSC /l 0x415 /d "NDEBUG"
+# ADD RSC /l 0x409 /d "NDEBUG"
 BSC32=bscmake.exe
 # ADD BASE BSC32 /nologo
 # ADD BSC32 /nologo

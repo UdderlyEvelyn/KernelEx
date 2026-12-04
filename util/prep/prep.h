@@ -99,7 +99,7 @@ protected:
 	bool is_containing_line_commented(size_t pos);
 	void prefilter() throw(exception);
 	void parse_make_export(const string& line) throw(exception);
-	void parse_forward_to_unicows(const string& line) throw(exception);
+	void parse_forward_to(const string& line) throw(exception);
 	int find_matching_export(const string& s);
 	void filter_declaration(string& s);
 

@@ -76,5 +76,5 @@ uintmax_t strntoumax(const char *nptr, char **endptr, int base, size_t n)
 	if (endptr)
 		*endptr = (char *)nptr;
 
-	return minus ? -v : v;
+	return minus ? 0-v : v;
 }

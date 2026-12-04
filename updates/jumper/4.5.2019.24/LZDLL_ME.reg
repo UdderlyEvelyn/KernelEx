@@ -1,0 +1,10 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\SessionManager\KnownDLLs]
+"Apphelp"="Kex\\..\\LZ32.dll"
+"Credui"="Kex\\..\\LZ32.dll"
+"Dnsapi"="Kex\\..\\LZ32.dll"
+"Rasdlg"="Kex\\..\\LZ32.dll"
+"WindowsCodecs"="Kex\\..\\LZ32.dll"
+"Winhttp"="Kex\\..\\LZ32.dll"
+

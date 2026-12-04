@@ -1,5 +1,8 @@
+//Microsoft Developer Studio generated resource script.
+//
 #include "resource.h"
 #include "version.h"
+//#define COMMENTS "new resource scheme"
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
@@ -17,75 +20,7 @@
 #if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NEU)
 #ifdef _WIN32
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
-#pragma code_page(1250)
-#endif //_WIN32
-
-#ifndef _MAC
-/////////////////////////////////////////////////////////////////////////////
-//
-// Version
-//
-
-VS_VERSION_INFO VERSIONINFO
- FILEVERSION RCVERSION
- PRODUCTVERSION RCVERSION
- FILEFLAGSMASK 0x3fL
-#ifdef _DEBUG
- FILEFLAGS 0x1L
-#else
- FILEFLAGS 0x0L
-#endif
- FILEOS 0x40004L
- FILETYPE 0x2L
- FILESUBTYPE 0x0L
-BEGIN
-    BLOCK "StringFileInfo"
-    BEGIN
-        BLOCK "000004b0"
-        BEGIN
-            VALUE "CompanyName", "Xeno86\0"
-            VALUE "FileDescription", "KernelEx Core\0"
-            VALUE "FileVersion", _RCVERSION_ "\0"
-            VALUE "InternalName", "KernelEx\0"
-            VALUE "LegalCopyright", "Copyright © 2009-2010, Xeno86\0"
-            VALUE "OriginalFilename", "KernelEx.dll\0"
-            VALUE "ProductName", "KernelEx\0"
-            VALUE "ProductVersion", VERSION_STR "\0"
-        END
-    END
-    BLOCK "VarFileInfo"
-    BEGIN
-        VALUE "Translation", 0x0, 1200
-    END
-END
-
-#endif    // !_MAC
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-// String Table
-//
-
-STRINGTABLE DISCARDABLE 
-BEGIN
-    IDS_NODRIVER            "KernelEx was unable to find its kernel driver counterpart.\nPlease reinstall KernelEx."
-    IDS_STUBMISMATCH        "Stub version mismatch (expected: %d, got: %d).\nPlease reinstall KernelEx."
-    IDS_OLDVER              "Another KernelEx version has been detected: %s.\nPlease uninstall  all other versions and reinstall latest version."
-    IDS_DRIVERINITFAIL      "KernelEx Virtual Device has failed to initialize."
-END
-
-#endif    // Neutral resources
-/////////////////////////////////////////////////////////////////////////////
-
-
-/////////////////////////////////////////////////////////////////////////////
-// Polish resources
-
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_PLK)
-#ifdef _WIN32
-LANGUAGE LANG_POLISH, SUBLANG_DEFAULT
-#pragma code_page(1250)
+#pragma code_page(1252)
 #endif //_WIN32
 
 #ifdef APSTUDIO_INVOKED
@@ -113,7 +48,68 @@ END
 
 #endif    // APSTUDIO_INVOKED
 
-#endif    // Polish resources
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION    KEXVERSION
+ PRODUCTVERSION KEXVERSION
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+#ifdef CORECOMMENTS 
+            VALUE "Comments", CORECOMMENTS "\0"
+#endif
+            VALUE "CompanyName", "Xeno86\0"
+            VALUE "FileDescription", "KernelEx Core\0"
+            VALUE "FileVersion", KEXVERSION_STR "\0"
+            VALUE "InternalName", "KernelEx\0"
+            VALUE "LegalCopyright", "Copyright © 2009-2010, Xeno86\0"
+            VALUE "OriginalFilename", "KernelEx.dll\0"
+            VALUE "PrivateBuild", PRIVATEBUILD_STR "\0"
+            VALUE "ProductName", "KernelEx\0"
+            VALUE "ProductVersion", KEXVERSION_STR "\0"
+            VALUE "URL", "msfn.org/board/topic/173233-k\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_NODRIVER            "KernelEx was unable to find its kernel driver counterpart.\nPlease reinstall KernelEx."
+    IDS_STUBMISMATCH        "Stub version mismatch (expected: %d, got: %d).\nPlease reinstall KernelEx."
+    IDS_OLDVER              "Another KernelEx version has been detected: %s.\nPlease uninstall  all other versions and reinstall latest version."
+    IDS_DRIVERINITFAIL      "KernelEx Virtual Device has failed to initialize."
+END
+
+#endif    // Neutral resources
 /////////////////////////////////////////////////////////////////////////////
 
 

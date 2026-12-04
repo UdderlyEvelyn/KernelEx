@@ -43,7 +43,7 @@ RSC=rc.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MT /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "KERNELEXBASESHARED_EXPORTS" /YX /FD /c
-# ADD CPP /nologo /W3 /O2 /I "." /I "../../common" /D "NDEBUG" /D "WIN32" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D _WIN32_WINNT=0x0500 /YX /FD /TP /GF /c
+# ADD CPP /nologo /W3 /O1 /I "." /I "../../common" /D "NDEBUG" /D "WIN32" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D _WIN32_WINNT=0x0500 /FAcs /FR /YX /FD /TP /GF /c
 # ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /win32
 # ADD MTL /nologo /D "NDEBUG" /mktyplib203 /win32
 # ADD BASE RSC /l 0x415 /d "NDEBUG"
@@ -53,7 +53,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /dll /machine:I386
-# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib version.lib ../../common/KernelEx.lib ../../kexcrt/kexcrt.lib libc.lib shlwapi.lib /nologo /dll /map /machine:I386 /nodefaultlib /out:"../../output-i386/Release/kexbases.dll" /ignore:4092 /OPT:NOWIN98
+# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib version.lib ../../common/KernelEx.lib ../../kexcrt/kexcrt.lib libc.lib /nologo /dll /map /machine:I386 /nodefaultlib /ignore:4092 /OPT:NOWIN98
 # SUBTRACT LINK32 /pdb:none
 
 !ELSEIF  "$(CFG)" == "KernelEx Base Shared - Win32 Debug"
@@ -70,7 +70,7 @@ LINK32=link.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MTd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "KERNELEXBASESHARED_EXPORTS" /YX /FD /GZ /c
-# ADD CPP /nologo /W3 /Gm /Zi /Od /I "." /I "../../common" /D "_DEBUG" /D "WIN32" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D _WIN32_WINNT=0x0500 /YX /FD /TP /GF /c
+# ADD CPP /nologo /W3 /Gm /Zi /Od /I "." /I "../../common" /D "_DEBUG" /D "WIN32" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D _WIN32_WINNT=0x0500 /YX /FD /TP /GZ /GF /c
 # ADD BASE MTL /nologo /D "_DEBUG" /mktyplib203 /win32
 # ADD MTL /nologo /D "_DEBUG" /mktyplib203 /win32
 # ADD BASE RSC /l 0x415 /d "_DEBUG"
@@ -80,7 +80,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /dll /debug /machine:I386 /pdbtype:sept
-# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib version.lib ../../common/KernelEx.lib ../../kexcrt/kexcrt.lib libc.lib shlwapi.lib /nologo /dll /map /debug /machine:I386 /nodefaultlib /out:"../../output-i386/Debug/kexbases.dll" /ignore:4092 /OPT:NOWIN98
+# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib version.lib ../../common/KernelEx.lib ../../kexcrt/kexcrt.lib libc.lib /nologo /dll /map /debug /machine:I386 /nodefaultlib /ignore:4092 /OPT:NOWIN98
 # SUBTRACT LINK32 /pdb:none
 
 !ENDIF 
@@ -109,27 +109,63 @@ SOURCE=.\Kernel32\_kernel32_stubs.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\console.c
+SOURCE=.\Kernel32\CompletionPorts.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\critsect.c
+SOURCE=.\Kernel32\CopyFileEx.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\directory.c
+SOURCE=.\Kernel32\CreateFiberEx.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\file.c
+SOURCE=.\Kernel32\CreateThread_fix.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\handle.c
+SOURCE=.\Kernel32\CriticalSection_fix.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\inter.c
+SOURCE=.\Kernel32\ExitProcess_fix.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\FileApis_fix.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\FindFirstFileEx.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\GetConsoleWindow.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\GetFileSizeEx.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\GetModuleHandleEx.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\GetProcessId.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\GlobalMemoryStatusEx.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\HeapLocks.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\InitializeCriticalSectionAndSpinCount.c
 # End Source File
 # Begin Source File
 
@@ -137,7 +173,11 @@ SOURCE=.\Kernel32\IsProcessorFeaturePresent.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\jobs.c
+SOURCE=.\Kernel32\IsWow64Process.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\Jobs.c
 # End Source File
 # Begin Source File
 
@@ -173,19 +213,23 @@ SOURCE=.\Kernel32\locale_wctype.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\mem.c
+SOURCE=.\Kernel32\LockFileEx.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\module.c
+SOURCE=.\Kernel32\MapViewOfFile.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\namedpipe.c
+SOURCE=.\Kernel32\MoveFileExA.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\pipe.h
+SOURCE=.\Kernel32\MoveFileWithProgressA.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\OpenThread.c
 # End Source File
 # Begin Source File
 
@@ -193,11 +237,7 @@ SOURCE=.\Kernel32\pointer.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\port.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\Kernel32\process.c
+SOURCE=.\Kernel32\RemoteDesktop.c
 # End Source File
 # Begin Source File
 
@@ -205,15 +245,15 @@ SOURCE=.\Kernel32\RtlCaptureContext.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Kernel32\session.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\Kernel32\thread.c
+SOURCE=.\Kernel32\SetFilePointerEx.c
 # End Source File
 # Begin Source File
 
 SOURCE=.\Kernel32\time.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\TryEnterCriticalSection.c
 # End Source File
 # Begin Source File
 
@@ -226,6 +266,14 @@ SOURCE=.\Kernel32\unikernel32.c
 # Begin Source File
 
 SOURCE=.\Kernel32\version.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\VirtualAllocEx.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Kernel32\VirtualProtect.c
 # End Source File
 # Begin Source File
 
@@ -253,39 +301,35 @@ SOURCE=.\User32\_user32_stubs.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\desktop.c
+SOURCE=.\User32\DisableProcessWindowsGhosting.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\desktop.h
+SOURCE=.\User32\EnableWindow.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\dialog.c
+SOURCE=.\User32\ForegroundWindow.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\display.c
+SOURCE=.\User32\GetAncestor.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\exit.c
+SOURCE=.\User32\GetMouseMovePointsEx.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\hung.c
+SOURCE=.\User32\GetNextDlgTabItem_fix.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\hung.h
+SOURCE=.\User32\IsHungAppWindow.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\input.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\User32\input.h
+SOURCE=.\User32\LockWorkStation.c
 # End Source File
 # Begin Source File
 
@@ -293,19 +337,23 @@ SOURCE=.\User32\lstr.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\menu.c
+SOURCE=.\User32\MapVirtualKey_fix.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\message.c
+SOURCE=.\User32\Menu.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\simplecall.c
+SOURCE=.\User32\RawInput.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\simplecall.h
+SOURCE=.\User32\SendMessage_fix.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\User32\SetParent_fix.c
 # End Source File
 # Begin Source File
 
@@ -349,15 +397,7 @@ SOURCE=.\User32\uniuser32.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\User32\userheap.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\User32\window.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\User32\winsta.c
+SOURCE=.\User32\UpdateLayeredWindow.c
 # End Source File
 # End Group
 # Begin Group "gdi32"
@@ -437,15 +477,23 @@ SOURCE=.\Advapi32\_advapi32_stubs.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Advapi32\logon.c
-# End Source File
-# Begin Source File
-
 SOURCE=.\Advapi32\lsa.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\Advapi32\reg.c
+SOURCE=.\Advapi32\OpenSCManager_stub.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Advapi32\RegDisablePredefinedCache.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Advapi32\RegOpenCurrentUser.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\Advapi32\RegSetValueExA_fix.c
 # End Source File
 # Begin Source File
 
@@ -454,14 +502,6 @@ SOURCE=.\Advapi32\RtlGenRandom.c
 # Begin Source File
 
 SOURCE=.\Advapi32\security.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\Advapi32\security.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\Advapi32\services.c
 # End Source File
 # Begin Source File
 
@@ -485,7 +525,7 @@ SOURCE=.\comdlg32\_comdlg32_apilist.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\comdlg32\print.c
+SOURCE=.\comdlg32\PrintDlgEx.c
 # End Source File
 # End Group
 # Begin Group "version"
@@ -529,15 +569,7 @@ SOURCE=.\shell32\IsUserAnAdmin.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\shell32\shexec.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\shell32\shexit.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\shell32\shmain.c
+SOURCE=.\shell32\SHGetImageList.c
 # End Source File
 # End Group
 # Begin Group "comctl32"
@@ -562,62 +594,18 @@ SOURCE=.\comctl32\syslink.c
 # End Group
 # Begin Group "ntdll"
 
-# PROP Default_Filter ""
+# PROP Default_Filter "*.c"
 # Begin Source File
 
-SOURCE=.\ntdll\_ntdll_apilist.c
+SOURCE=.\Ntdll\_ntdll_apilist.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\ntdll\_ntdll_apilist.h
+SOURCE=.\Ntdll\_ntdll_apilist.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\ntdll\_ntdll_stubs.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\error.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\ldr.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\ntfile.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\nthandle.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\ntmem.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\ntprocess.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\ntreg.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\ntthread.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\rtl.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\sys.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\ntdll\token.c
+SOURCE=.\Ntdll\_ntdll_stubs.c
 # End Source File
 # End Group
 # Begin Source File
@@ -728,11 +716,11 @@ InputPath=.\kexbases.def
 # End Source File
 # Begin Source File
 
-SOURCE=.\main.c
+SOURCE=.\kexbases.rc
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\common\vxd.c
+SOURCE=.\main.c
 # End Source File
 # End Group
 # Begin Group "Header Files"
@@ -755,34 +743,10 @@ SOURCE=..\..\common\k32ord.def
 
 SOURCE=..\..\common\k32ord.h
 # End Source File
-# Begin Source File
-
-SOURCE=..\..\common\listhead.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\main.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\ntstatus.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\resource.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\vxd.h
-# End Source File
 # End Group
 # Begin Group "Resource Files"
 
 # PROP Default_Filter "ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"
-# Begin Source File
-
-SOURCE=.\kexbases.rc
-# End Source File
 # End Group
 # End Target
 # End Project

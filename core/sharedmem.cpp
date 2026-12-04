@@ -29,7 +29,8 @@ HANDLE shared_heap;
 
 int create_shared_heap()
 {
-	shared_heap = HeapCreate(HEAP_SHARED, 0, 0);
+	//shared_heap = HeapCreate(HEAP_SHARED, 0, 0x100000);
+	shared_heap = HeapCreate(HEAP_SHARED|HEAP_GENERATE_EXCEPTIONS, 1, 0);
 	return shared_heap ? 1 : 0;
 }
 
@@ -50,7 +51,7 @@ void* calloc(size_t count, size_t size)
 {
 	void* ptr = HeapAlloc(shared_heap, HEAP_ZERO_MEMORY, count * size);
 	if (!ptr)
-		DBGPRINTF(("ERROR: malloc failed (%d B)\n", size));
+		DBGPRINTF(("ERROR: calloc failed (%d, %d B)\n", count, size));
 	return ptr;
 }
 
@@ -66,9 +67,9 @@ void* realloc(void* ptr, size_t size)
 {
 	void* nptr;
 	if (ptr)
-		nptr = HeapReAlloc(shared_heap, HEAP_ZERO_MEMORY, ptr, size);
+		nptr = HeapReAlloc(shared_heap, 0, ptr, size);
 	else 
-		nptr = HeapAlloc(shared_heap, HEAP_ZERO_MEMORY, size);
+		nptr = HeapAlloc(shared_heap, 0, size);
 	if (!nptr)
 		DBGPRINTF(("ERROR: malloc failed (%d B)\n", size));
 	return nptr;

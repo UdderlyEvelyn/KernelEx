@@ -1,6 +1,7 @@
 /*
- *  KernelEx
+ *  psapi.c
  *  Copyright (C) 2008, Tihiy
+ *  Copyright (C) 2015, jumper
  *
  *  This file is part of KernelEx source code.
  *
@@ -47,7 +48,7 @@ dumb facts:
 - most reliable relative code ever
 - yes, kernel32 on XP+ does export this function. we make 98 too :p */
 
-DWORD WINAPI _GetProcessId(
+DWORD WINAPI GetProcessId_new(
   HANDLE hProcess
 )
 {
@@ -82,7 +83,7 @@ BOOL WINAPI EnumProcesses(
 	PROCESSENTRY32 oneprocess;
 	HANDLE hSnap;
 	if ( cb < sizeof(DWORD) ) return FALSE;
-	cb = cb & ~sizeof(DWORD); //you don't want to get a quarter of a process
+	cb = cb & -(int)sizeof(DWORD); //you don't want to get a quarter of a process
 	if ( IsBadWritePtr(pProcessIds,sizeof(DWORD)) || IsBadWritePtr(pBytesReturned,sizeof(DWORD)) )
 	{
 		SetLastError(ERROR_NOACCESS);
@@ -145,7 +146,7 @@ BOOL WINAPI EnumProcessModules(
 	lphModuleStart = lphModule;
 	
 	if ( cb < sizeof(DWORD) ) return FALSE;
-	cb = cb & ~sizeof(DWORD); //you don't want to get a quarter of a module
+	cb = cb & -(int)sizeof(DWORD); //you don't want to get a quarter of a module
 	if ( IsBadWritePtr(lphModule,sizeof(DWORD)) || IsBadWritePtr(lpcbNeeded,sizeof(DWORD)) )
 	{
 		SetLastError(ERROR_NOACCESS);
@@ -301,23 +302,6 @@ DWORD WINAPI GetProcessImageFileNameW(
 	return GetModuleSuperName(hProcess,NULL,(LPTSTR)lpImageFileName,nSize,TRUE,TRUE);
 }
 
-DWORD GetDeviceDriverFileNameA(
-  LPVOID ImageBase,
-  LPTSTR lpFilename,
-  DWORD nSize
-)
-{
-	return GetModuleSuperName(GetCurrentProcess(),(HMODULE)ImageBase,lpFilename,nSize,FALSE,TRUE);
-}
-
-DWORD GetDeviceDriverFileNameW(
-  LPVOID ImageBase,
-  LPTSTR lpFilename,
-  DWORD nSize
-)
-{
-	return GetModuleSuperName(GetCurrentProcess(),(HMODULE)ImageBase,lpFilename,nSize,TRUE,TRUE);
-}
 
 //rewrite those somehow, please...
 BOOL WINAPI GetProcessMemoryInfo(
@@ -345,16 +329,6 @@ BOOL WINAPI QueryWorkingSetEx( HANDLE process, LPVOID buffer, DWORD size )
 BOOL WINAPI InitializeProcessForWsWatch( HANDLE hProcess )
 {
 	return TRUE;
-}
-
-BOOL EnumDeviceDrivers(
-  LPVOID* lpImageBase,
-  DWORD cb,
-  LPDWORD lpcbNeeded
-)
-{
-	SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
-	return FALSE;
 }
 
 BOOL WINAPI EnumPageFilesA( PVOID callback, LPVOID context )

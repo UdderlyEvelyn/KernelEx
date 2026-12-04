@@ -55,6 +55,26 @@ VOID FASTCALL CallRing0(DWORD ProcAddress, PVOID lParam);
 };
 #endif
 
+/* Jumper KEX22/Core Updates line error constants (2015-03-05 changelog; provenance:
+ * MSFN topic 173233 / malwarewatch archived update packages). */
+#ifndef ERROR_NS
+#define ERROR_NS              50L
+#endif
+#ifndef ERROR_NI
+#define ERROR_NI             120L
+#endif
+#ifndef HRESULT_NI
+#define HRESULT_NI    0x80004001L
+#endif
+#ifndef STATUS_NI
+#define STATUS_NI     0xC0000002L
+#endif
+
+/* NOTE: Jumper stub sources also use seUNIMPL_FUNC/s_UNIMPL_FUNC/rse_UNIMPL_FUNC
+ * macro families not present in the original metaxor common.h. Those macro bodies
+ * were not included in the recovered partial source packages; reconcile against
+ * jumper's full common.h before building adapted stub sources. */
+
 #ifdef __GNUC__
 #define UNIMPL_FUNC(name,params) \
 	__asm__( ".text\n" \

@@ -1,6 +1,8 @@
 /*
- *  KernelEx
+ *  kexbases\kernel32\version.c
+ *
  *  Copyright (C) 2008, Xeno86
+ *  Copyright (C) 2019, jumper
  *
  *  This file is part of KernelEx source code.
  *
@@ -16,7 +18,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with GNU Make; see the file COPYING.  If not, write to
  *  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
- *
  */
 
 #include <windows.h>
@@ -38,74 +39,69 @@ typedef struct
 
 typedef enum
 {
-	WIN95,   /* Windows 95 */
-	WIN98,   /* Windows 98 */
-	WINME,   /* Windows Me */
-	NT40,    /* Windows NT 4.0 */
-	NT2K,    /* Windows 2000 */
-	WINXP,   /* Windows XP */
-	WIN2K3,  /* Windows 2003 */
-	VISTA,   /* Windows Vista */
-	WIN2K8,  /* Windows 2008 */
-	NB_WINDOWS_VERSIONS
+	WIN95,    /* Windows 95       */
+	WIN98SE,  /* Windows 98se     */
+	WINME,    /* Windows Me       */
+	NT40G,    /* Windows NT4 sp6a */
+	WIN2000D, /* Windows 2000 sp4 */
+	WINXP2,   /* Windows XP sp2   */
+	WIN2003A, /* Windows 2003 Server sp1 */
+	VISTA,    /* Windows Vista           */
+	WIN2008A, /* Windows 2008 Server sp1 */
+
+	// new for 4.5.2016.20:
+	VISTA2,   /* Windows Vista sp2 */
+	WIN7A,    /* Windows 7 sp1     */
+	WIN8,     /* Windows 8         */
+	WIN81,    /* Windows 8.1       */
+	WIN10,    /* Windows 10        */
+	WIN10A,   /* Windows 10A       */
+	WIN98,    /* Windows 98        */
+	WINXP,    /* Windows XP        */
+	WINXP3,   /* Windows XP sp3    */
+
+  NB_WINDOWS_VERSIONS
 } WINDOWS_VERSION;
 
 static const OSVERSIONINFOEXA_PRIV VersionData[NB_WINDOWS_VERSIONS] =
 {
 	/* WIN95 */
-	{
-		4, 0, 0x40003B6, VER_PLATFORM_WIN32_WINDOWS,
-		"",
-		0, 0, 0, 0, 0
-	},
-	/* WIN98 (second edition) */
-	{
-		4, 10, 0x40A08AE, VER_PLATFORM_WIN32_WINDOWS,
-		" A ",
-		0, 0, 0, 0, 0
-	},
+	{ 4, 0, 0x40003B6, VER_PLATFORM_WIN32_WINDOWS, "" },
+	/* WIN98SE */
+	{ 4, 10, 0x40A08AE, VER_PLATFORM_WIN32_WINDOWS, " A " },
 	/* WINME */
-	{
-		4, 90, 0x45A0BB8, VER_PLATFORM_WIN32_WINDOWS,
-		" ",
-		0, 0, 0, 0, 0
-	},
-	/* NT40 */
-	{
-		4, 0, 0x565, VER_PLATFORM_WIN32_NT,
-		"Service Pack 6a",
-		6, 0, 0, VER_NT_WORKSTATION, 0
-	},
-	/* NT2K */
-	{
-		5, 0, 0x893, VER_PLATFORM_WIN32_NT,
-		"Service Pack 4",
-		4, 0, 0, VER_NT_WORKSTATION, 30
-	},
+	{ 4, 90, 0x45A0BB8, VER_PLATFORM_WIN32_WINDOWS, " " },
+	/* NT40G */
+	{ 4, 0, 0x565, VER_PLATFORM_WIN32_NT, "Service Pack 6a", 6, 0, 0, VER_NT_WORKSTATION, 0 },
+	/* WIN2000D */
+	{ 5, 0, 0x893, VER_PLATFORM_WIN32_NT, "Service Pack 4", 4, 0, 0, VER_NT_WORKSTATION, 30 },
+	/* WINXP2 */
+	{ 5, 1, 0xA28, VER_PLATFORM_WIN32_NT, "Service Pack 2", 2, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN2003A */
+	{ 5, 2, 0xECE, VER_PLATFORM_WIN32_NT, "Service Pack 1", 1, 0, VER_SUITE_SINGLEUSERTS, VER_NT_SERVER, 0 },
+	/* VISTA */
+	{ 6, 0, 0x1770, VER_PLATFORM_WIN32_NT, " ", 0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN2008A */
+	{ 6, 0, 0x1771, VER_PLATFORM_WIN32_NT, "Service Pack 1", 1, 0, VER_SUITE_SINGLEUSERTS, VER_NT_SERVER, 0 },
+
+	/* VISTA2 */
+	{ 6, 0, 0x1772, VER_PLATFORM_WIN32_NT, "Service Pack 2", 2, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN7A */
+	{ 6, 1, 0x1DB1, VER_PLATFORM_WIN32_NT, "Service Pack 1", 1, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN8 */
+	{ 6, 2, 0x23F0, VER_PLATFORM_WIN32_NT, "", 0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN81 */
+	{ 6, 3, 0x2580, VER_PLATFORM_WIN32_NT, "", 0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN10 */
+	{ 10, 0, 0x3AD7, VER_PLATFORM_WIN32_NT, "", 0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN10A */
+	{ 10, 0, 0x42EE, VER_PLATFORM_WIN32_NT, "", 0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WIN98 (first edition) */
+	{ 4, 10, 0x40A07CE, VER_PLATFORM_WIN32_WINDOWS, " " },
 	/* WINXP */
-	{
-		5, 1, 0xA28, VER_PLATFORM_WIN32_NT,
-		"Service Pack 2",
-		2, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 30
-	},
-	/* WIN2K3 */
-	{
-		5, 2, 0xECE, VER_PLATFORM_WIN32_NT,
-		"Service Pack 1",
-		1, 0, VER_SUITE_SINGLEUSERTS, VER_NT_SERVER, 0
-	},
-	/* WINVISTA */
-	{
-		6, 0, 0x1770, VER_PLATFORM_WIN32_NT,
-		" ",
-		0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0
-	},
-	/* WIN2K8 */
-	{
-		6, 0, 0x1771, VER_PLATFORM_WIN32_NT,
-		"Service Pack 1",
-		0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_SERVER, 0
-	}
+	{ 5, 1, 0xA28, VER_PLATFORM_WIN32_NT, "", 0, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 },
+	/* WINXP3 */
+	{ 5, 1, 0xA28, VER_PLATFORM_WIN32_NT, "Service Pack 3", 3, 0, VER_SUITE_SINGLEUSERTS, VER_NT_WORKSTATION, 0 }
 };
 
 static BOOL original_GetVersionEx(void* buf, BOOL unicode)
@@ -408,16 +404,17 @@ ULONGLONG WINAPI VerSetConditionMask_new(ULONGLONG dwlConditionMask,
 	return dwlConditionMask;
 }
 
+
 /* MAKE_EXPORT GetVersion_WIN95=GetVersion */
 DWORD WINAPI GetVersion_WIN95(void)
 {
 	return common_GetVersion(WIN95);
 }
 
-/* MAKE_EXPORT GetVersion_WIN98=GetVersion */
-DWORD WINAPI GetVersion_WIN98(void)
+/* MAKE_EXPORT GetVersion_WIN98x=GetVersion */
+DWORD WINAPI GetVersion_WIN98x(void)
 {
-	return common_GetVersion(WIN98);
+	return common_GetVersion(WIN98SE);
 }
 
 /* MAKE_EXPORT GetVersion_WINME=GetVersion */
@@ -426,28 +423,28 @@ DWORD WINAPI GetVersion_WINME(void)
 	return common_GetVersion(WINME);
 }
 
-/* MAKE_EXPORT GetVersion_NT40=GetVersion */
-DWORD WINAPI GetVersion_NT40(void)
+/* MAKE_EXPORT GetVersion_NT40G=GetVersion */
+DWORD WINAPI GetVersion_NT40G(void)
 {
-	return common_GetVersion(NT40);
+	return common_GetVersion(NT40G);
 }
 
-/* MAKE_EXPORT GetVersion_NT2K=GetVersion */
-DWORD WINAPI GetVersion_NT2K(void)
+/* MAKE_EXPORT GetVersion_WIN2000D=GetVersion */
+DWORD WINAPI GetVersion_WIN2000D(void)
 {
-	return common_GetVersion(NT2K);
+	return common_GetVersion(WIN2000D);
 }
 
-/* MAKE_EXPORT GetVersion_WINXP=GetVersion */
-DWORD WINAPI GetVersion_WINXP(void)
+/* MAKE_EXPORT GetVersion_WINXPx=GetVersion */
+DWORD WINAPI GetVersion_WINXPx(void)
 {
-	return common_GetVersion(WINXP);
+	return common_GetVersion(WINXP2);
 }
 
-/* MAKE_EXPORT GetVersion_WIN2K3=GetVersion */
-DWORD WINAPI GetVersion_WIN2K3(void)
+/* MAKE_EXPORT GetVersion_WIN2003A=GetVersion */
+DWORD WINAPI GetVersion_WIN2003A(void)
 {
-	return common_GetVersion(WIN2K3);
+	return common_GetVersion(WIN2003A);
 }
 
 /* MAKE_EXPORT GetVersion_VISTA=GetVersion */
@@ -456,10 +453,10 @@ DWORD WINAPI GetVersion_VISTA(void)
 	return common_GetVersion(VISTA);
 }
 
-/* MAKE_EXPORT GetVersion_WIN2K8=GetVersion */
-DWORD WINAPI GetVersion_WIN2K8(void)
+/* MAKE_EXPORT GetVersion_WIN2008A=GetVersion */
+DWORD WINAPI GetVersion_WIN2008A(void)
 {
-	return common_GetVersion(WIN2K8);
+	return common_GetVersion(WIN2008A);
 }
 
 /* MAKE_EXPORT GetVersionExA_ORIG=GetVersionExA */
@@ -486,16 +483,16 @@ BOOL WINAPI GetVersionExW_WIN95(LPOSVERSIONINFOW lpVersionInfo)
 	return common_GetVersionEx(WIN95, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT GetVersionExA_WIN98=GetVersionExA */
-BOOL WINAPI GetVersionExA_WIN98(LPOSVERSIONINFOA lpVersionInfo)
+/* MAKE_EXPORT GetVersionExA_WIN98SE=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN98SE(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_GetVersionEx(WIN98, lpVersionInfo, FALSE);
+	return common_GetVersionEx(WIN98SE, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT GetVersionExW_WIN98=GetVersionExW */
-BOOL WINAPI GetVersionExW_WIN98(LPOSVERSIONINFOW lpVersionInfo)
+/* MAKE_EXPORT GetVersionExW_WIN98SE=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN98SE(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_GetVersionEx(WIN98, lpVersionInfo, TRUE);
+	return common_GetVersionEx(WIN98SE, lpVersionInfo, TRUE);
 }
 
 /* MAKE_EXPORT GetVersionExA_WINME=GetVersionExA */
@@ -510,53 +507,54 @@ BOOL WINAPI GetVersionExW_WINME(LPOSVERSIONINFOW lpVersionInfo)
 	return common_GetVersionEx(WINME, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT GetVersionExA_NT40=GetVersionExA */
-BOOL WINAPI GetVersionExA_NT40(LPOSVERSIONINFOA lpVersionInfo)
+/* MAKE_EXPORT GetVersionExA_NT40G=GetVersionExA */
+BOOL WINAPI GetVersionExA_NT40G(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_GetVersionEx(NT40, lpVersionInfo, FALSE);
+	return common_GetVersionEx(NT40G, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT GetVersionExW_NT40=GetVersionExW */
-BOOL WINAPI GetVersionExW_NT40(LPOSVERSIONINFOW lpVersionInfo)
+/* MAKE_EXPORT GetVersionExW_NT40G=GetVersionExW */
+BOOL WINAPI GetVersionExW_NT40G(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_GetVersionEx(NT40, lpVersionInfo, TRUE);
+	return common_GetVersionEx(NT40G, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT GetVersionExA_NT2K=GetVersionExA */
-BOOL WINAPI GetVersionExA_NT2K(LPOSVERSIONINFOA lpVersionInfo)
+/* MAKE_EXPORT GetVersionExA_WIN2000D=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN2000D(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_GetVersionEx(NT2K, lpVersionInfo, FALSE);
+	return common_GetVersionEx(WIN2000D, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT GetVersionExW_NT2K=GetVersionExW */
-BOOL WINAPI GetVersionExW_NT2K(LPOSVERSIONINFOW lpVersionInfo)
+/* MAKE_EXPORT GetVersionExW_WIN2000D=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN2000D(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_GetVersionEx(NT2K, lpVersionInfo, TRUE);
+	return common_GetVersionEx(WIN2000D, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT GetVersionExA_WINXP=GetVersionExA */
-BOOL WINAPI GetVersionExA_WINXP(LPOSVERSIONINFOA lpVersionInfo)
+/* MAKE_EXPORT GetVersionExA_WINXP2=GetVersionExA */
+BOOL WINAPI GetVersionExA_WINXP2(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_GetVersionEx(WINXP, lpVersionInfo, FALSE);
+	return common_GetVersionEx(WINXP2, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT GetVersionExW_WINXP=GetVersionExW */
-BOOL WINAPI GetVersionExW_WINXP(LPOSVERSIONINFOW lpVersionInfo)
+/* MAKE_EXPORT GetVersionExW_WINXP2=GetVersionExW */
+BOOL WINAPI GetVersionExW_WINXP2(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_GetVersionEx(WINXP, lpVersionInfo, TRUE);
+	return common_GetVersionEx(WINXP2, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT GetVersionExA_WIN2K3=GetVersionExA */
-BOOL WINAPI GetVersionExA_WIN2K3(LPOSVERSIONINFOA lpVersionInfo)
+/* MAKE_EXPORT GetVersionExA_WIN2003A=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN2003A(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_GetVersionEx(WIN2K3, lpVersionInfo, FALSE);
+	return common_GetVersionEx(WIN2003A, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT GetVersionExW_WIN2K3=GetVersionExW */
-BOOL WINAPI GetVersionExW_WIN2K3(LPOSVERSIONINFOW lpVersionInfo)
+/* MAKE_EXPORT GetVersionExW_WIN2003A=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN2003A(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_GetVersionEx(WIN2K3, lpVersionInfo, TRUE);
+	return common_GetVersionEx(WIN2003A, lpVersionInfo, TRUE);
 }
+
 
 /* MAKE_EXPORT GetVersionExA_VISTA=GetVersionExA */
 BOOL WINAPI GetVersionExA_VISTA(LPOSVERSIONINFOA lpVersionInfo)
@@ -570,30 +568,334 @@ BOOL WINAPI GetVersionExW_VISTA(LPOSVERSIONINFOW lpVersionInfo)
 	return common_GetVersionEx(VISTA, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT GetVersionExA_WIN2K8=GetVersionExA */
-BOOL WINAPI GetVersionExA_WIN2K8(LPOSVERSIONINFOA lpVersionInfo)
+
+/* MAKE_EXPORT GetVersionExA_WIN2008A=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN2008A(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_GetVersionEx(WIN2K8, lpVersionInfo, FALSE);
+	return common_GetVersionEx(WIN2008A, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT GetVersionExW_WIN2K8=GetVersionExW */
-BOOL WINAPI GetVersionExW_WIN2K8(LPOSVERSIONINFOW lpVersionInfo)
+/* MAKE_EXPORT GetVersionExW_WIN2008A=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN2008A(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_GetVersionEx(WIN2K8, lpVersionInfo, TRUE);
+	return common_GetVersionEx(WIN2008A, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT VerifyVersionInfoA_NT2K=VerifyVersionInfoA */
-BOOL WINAPI VerifyVersionInfoA_NT2K(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN2000D=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN2000D(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
 		DWORDLONG dwlConditionMask)
 {
-	return common_VerifyVersionInfoA(NT2K, lpVersionInfo, dwTypeMask, dwlConditionMask);
+	return common_VerifyVersionInfoA(WIN2000D, lpVersionInfo, dwTypeMask, dwlConditionMask);
 }
 
-/* MAKE_EXPORT VerifyVersionInfoW_NT2K=VerifyVersionInfoW */
-BOOL WINAPI VerifyVersionInfoW_NT2K(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+/* MAKE_EXPORT VerifyVersionInfoW_WIN2000D=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN2000D(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
 		DWORDLONG dwlConditionMask)
 {
-	return common_VerifyVersionInfoW(NT2K, lpVersionInfo, dwTypeMask, dwlConditionMask);
+	return common_VerifyVersionInfoW(WIN2000D, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/* MAKE_EXPORT VerifyVersionInfoA_WINXP2=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WINXP2(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WINXP2, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WINXP2=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WINXP2(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WINXP2, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN2003A=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN2003A(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN2003A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN2003A=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN2003A(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN2003A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/* MAKE_EXPORT VerifyVersionInfoA_VISTA=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_VISTA(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(VISTA, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_VISTA=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_VISTA(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(VISTA, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN2008A=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN2008A(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN2008A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN2008A=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN2008A(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN2008A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*** 4.5.2016.20 ***/
+
+/*-- VISTA2 --*/
+
+/* MAKE_EXPORT GetVersion_VISTA2=GetVersion */
+DWORD WINAPI GetVersion_VISTA2(void)
+{
+	return common_GetVersion(VISTA2);
+}
+
+/* MAKE_EXPORT GetVersionExA_VISTA2=GetVersionExA */
+BOOL WINAPI GetVersionExA_VISTA2(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(VISTA2, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_VISTA2=GetVersionExW */
+BOOL WINAPI GetVersionExW_VISTA2(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(VISTA2, lpVersionInfo, TRUE);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoA_VISTA2=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_VISTA2(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(VISTA2, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_VISTA2=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_VISTA2(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(VISTA2, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*-- WIN7A --*/
+
+/* MAKE_EXPORT GetVersion_WIN7A=GetVersion */
+DWORD WINAPI GetVersion_WIN7A(void)
+{
+	return common_GetVersion(WIN7A);
+}
+
+/* MAKE_EXPORT GetVersionExA_WIN7A=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN7A(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WIN7A, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WIN7A=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN7A(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WIN7A, lpVersionInfo, TRUE);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN7A=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN7A(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN7A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN7A=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN7A(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN7A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*-- WIN8 --*/
+
+/* MAKE_EXPORT GetVersion_WIN8=GetVersion */
+DWORD WINAPI GetVersion_WIN8(void)
+{
+	return common_GetVersion(WIN8);
+}
+
+/* MAKE_EXPORT GetVersionExA_WIN8=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN8(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WIN8, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WIN8=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN8(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WIN8, lpVersionInfo, TRUE);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN8=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN8(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN8, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN8=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN8(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN8, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*-- WIN81 --*/
+
+/* MAKE_EXPORT GetVersion_WIN81=GetVersion */
+DWORD WINAPI GetVersion_WIN81(void)
+{
+	return common_GetVersion(WIN81);
+}
+
+/* MAKE_EXPORT GetVersionExA_WIN81=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN81(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WIN81, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WIN81=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN81(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WIN81, lpVersionInfo, TRUE);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN81=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN81(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN81, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN81=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN81(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN81, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*-- WIN10 --*/
+
+/* MAKE_EXPORT GetVersion_WIN10=GetVersion */
+DWORD WINAPI GetVersion_WIN10(void)
+{
+	return common_GetVersion(WIN10);
+}
+
+/* MAKE_EXPORT GetVersionExA_WIN10=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN10(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WIN10, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WIN10=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN10(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WIN10, lpVersionInfo, TRUE);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN10=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN10(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN10, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN10=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN10(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN10, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*-- WIN10A --*/
+
+/* MAKE_EXPORT GetVersion_WIN10A=GetVersion */
+DWORD WINAPI GetVersion_WIN10A(void)
+{
+	return common_GetVersion(WIN10A);
+}
+
+/* MAKE_EXPORT GetVersionExA_WIN10A=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN10A(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WIN10A, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WIN10A=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN10A(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WIN10A, lpVersionInfo, TRUE);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoA_WIN10A=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WIN10A(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoA(WIN10A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+/* MAKE_EXPORT VerifyVersionInfoW_WIN10A=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WIN10A(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+		DWORDLONG dwlConditionMask)
+{
+	return common_VerifyVersionInfoW(WIN10A, lpVersionInfo, dwTypeMask, dwlConditionMask);
+}
+
+
+/*-- WIN98 (fe) --*/
+
+/* MAKE_EXPORT GetVersionExA_WIN98=GetVersionExA */
+BOOL WINAPI GetVersionExA_WIN98(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WIN98, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WIN98=GetVersionExW */
+BOOL WINAPI GetVersionExW_WIN98(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WIN98, lpVersionInfo, TRUE);
+}
+
+
+/*-- WINXP --*/
+
+/* MAKE_EXPORT GetVersionExA_WINXP=GetVersionExA */
+BOOL WINAPI GetVersionExA_WINXP(LPOSVERSIONINFOA lpVersionInfo)
+{
+	return common_GetVersionEx(WINXP, lpVersionInfo, FALSE);
+}
+
+/* MAKE_EXPORT GetVersionExW_WINXP=GetVersionExW */
+BOOL WINAPI GetVersionExW_WINXP(LPOSVERSIONINFOW lpVersionInfo)
+{
+	return common_GetVersionEx(WINXP, lpVersionInfo, TRUE);
 }
 
 /* MAKE_EXPORT VerifyVersionInfoA_WINXP=VerifyVersionInfoA */
@@ -610,45 +912,32 @@ BOOL WINAPI VerifyVersionInfoW_WINXP(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwT
 	return common_VerifyVersionInfoW(WINXP, lpVersionInfo, dwTypeMask, dwlConditionMask);
 }
 
-/* MAKE_EXPORT VerifyVersionInfoA_WIN2K3=VerifyVersionInfoA */
-BOOL WINAPI VerifyVersionInfoA_WIN2K3(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
-		DWORDLONG dwlConditionMask)
+
+/*-- WINXP sp3 --*/
+
+/* MAKE_EXPORT GetVersionExA_WINXP3=GetVersionExA */
+BOOL WINAPI GetVersionExA_WINXP3(LPOSVERSIONINFOA lpVersionInfo)
 {
-	return common_VerifyVersionInfoA(WIN2K3, lpVersionInfo, dwTypeMask, dwlConditionMask);
+	return common_GetVersionEx(WINXP3, lpVersionInfo, FALSE);
 }
 
-/* MAKE_EXPORT VerifyVersionInfoW_WIN2K3=VerifyVersionInfoW */
-BOOL WINAPI VerifyVersionInfoW_WIN2K3(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
-		DWORDLONG dwlConditionMask)
+/* MAKE_EXPORT GetVersionExW_WINXP3=GetVersionExW */
+BOOL WINAPI GetVersionExW_WINXP3(LPOSVERSIONINFOW lpVersionInfo)
 {
-	return common_VerifyVersionInfoW(WIN2K3, lpVersionInfo, dwTypeMask, dwlConditionMask);
+	return common_GetVersionEx(WINXP3, lpVersionInfo, TRUE);
 }
 
-/* MAKE_EXPORT VerifyVersionInfoA_VISTA=VerifyVersionInfoA */
-BOOL WINAPI VerifyVersionInfoA_VISTA(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
+/* MAKE_EXPORT VerifyVersionInfoA_WINXP3=VerifyVersionInfoA */
+BOOL WINAPI VerifyVersionInfoA_WINXP3(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
 		DWORDLONG dwlConditionMask)
 {
-	return common_VerifyVersionInfoA(VISTA, lpVersionInfo, dwTypeMask, dwlConditionMask);
+	return common_VerifyVersionInfoA(WINXP3, lpVersionInfo, dwTypeMask, dwlConditionMask);
 }
 
-/* MAKE_EXPORT VerifyVersionInfoW_VISTA=VerifyVersionInfoW */
-BOOL WINAPI VerifyVersionInfoW_VISTA(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
+/* MAKE_EXPORT VerifyVersionInfoW_WINXP3=VerifyVersionInfoW */
+BOOL WINAPI VerifyVersionInfoW_WINXP3(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
 		DWORDLONG dwlConditionMask)
 {
-	return common_VerifyVersionInfoW(VISTA, lpVersionInfo, dwTypeMask, dwlConditionMask);
-}
-
-/* MAKE_EXPORT VerifyVersionInfoA_WIN2K8=VerifyVersionInfoA */
-BOOL WINAPI VerifyVersionInfoA_WIN2K8(LPOSVERSIONINFOEXA lpVersionInfo, DWORD dwTypeMask, 
-		DWORDLONG dwlConditionMask)
-{
-	return common_VerifyVersionInfoA(WIN2K8, lpVersionInfo, dwTypeMask, dwlConditionMask);
-}
-
-/* MAKE_EXPORT VerifyVersionInfoW_WIN2K8=VerifyVersionInfoW */
-BOOL WINAPI VerifyVersionInfoW_WIN2K8(LPOSVERSIONINFOEXW lpVersionInfo, DWORD dwTypeMask, 
-		DWORDLONG dwlConditionMask)
-{
-	return common_VerifyVersionInfoW(WIN2K8, lpVersionInfo, dwTypeMask, dwlConditionMask);
+	return common_VerifyVersionInfoW(WINXP3, lpVersionInfo, dwTypeMask, dwlConditionMask);
 }
 

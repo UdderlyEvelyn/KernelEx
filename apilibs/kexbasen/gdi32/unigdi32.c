@@ -19,7 +19,7 @@
  *
  */
 
-#include "unifwd.h"
+#include "delayload.h"
 
 FORWARD_TO_UNICOWS(CopyEnhMetaFileW);
 FORWARD_TO_UNICOWS(CopyMetaFileW);
@@ -47,3 +47,8 @@ FORWARD_TO_UNICOWS(ResetDCW);
 FORWARD_TO_UNICOWS(SetICMProfileW);
 FORWARD_TO_UNICOWS(StartDocW);
 FORWARD_TO_UNICOWS(UpdateICMRegKeyW);
+
+FORWARD_TO(GdiAlphaBlend,     Msimg32, AlphaBlend    );
+FORWARD_TO(GdiGradientFill,   Msimg32, GradientFill  );
+FORWARD_TO(GdiTransparentBlt, Msimg32, TransparentBlt);
+

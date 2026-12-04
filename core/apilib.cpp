@@ -30,7 +30,7 @@
 
 using namespace std;
 
-#define ALLOC_CAPACITY 10
+#define ALLOC_CAPACITY 16 /* jumper KEX22 core update 2015-03-06: was 10 */
 
 const char** overridden_module_names;
 int          overridden_module_count;

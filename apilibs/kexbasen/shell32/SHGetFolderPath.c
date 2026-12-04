@@ -1,6 +1,8 @@
 /*
- *  KernelEx
+ *  kexbasen\shell32\SHGetFolderPath.c
+ *
  *  Copyright (C) 2009-2010, Xeno86, Tihiy
+ *  Copyright (C) 2019, jumper
  *
  *  This file is part of KernelEx source code.
  *
@@ -16,30 +18,34 @@
  *  You should have received a copy of the GNU General Public License
  *  along with GNU Make; see the file COPYING.  If not, write to
  *  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
- *
  */
 
 #include <windows.h>
 #include <shlobj.h>
+#include <shlwapi.h>
+#include "delayload.h"
 #include "kexcoresdk.h"
 #include "folderfix.h"
 
+
+typedef int (WINAPI *PROC5)(PVOID, int, PVOID, int, PVOID);
+
+#define RELOAD  (PROC)(-1)
+static  PROC    pSHGetFolderPathA = RELOAD;
+static  PROC    pSHGetFolderPathW = RELOAD;
+static  HMODULE hShfolder;
+
+
+/*
+ * Hook Shfolder.dll and process DLL_PROCESS_DETACH to protect against 
+ * buggy apps that call FreeLibrary too many times.
+ */
 #include <pshpack1.h>
 typedef struct
-{
-	BYTE jmp;
+{	BYTE jmp;
 	DWORD func;
 } LONGJMP, *PLONGJMP;
 #include <poppack.h>
-
-typedef HRESULT (WINAPI *SHGetFolderPathA_t)(HWND, int, HANDLE, DWORD, LPSTR);
-typedef HRESULT (WINAPI *SHGetFolderPathW_t)(HWND, int, HANDLE, DWORD, LPWSTR);
-
-static HMODULE hShfolder;
-static HMODULE hShell32;
-
-static SHGetFolderPathA_t SHGetFolderPathA_pfn = (SHGetFolderPathA_t)-1;
-static SHGetFolderPathW_t SHGetFolderPathW_pfn = (SHGetFolderPathW_t)-1;
 
 static BYTE prev_entry[sizeof(LONGJMP)];
 
@@ -48,17 +54,13 @@ static BOOL APIENTRY shfolder_entry(HINSTANCE inst, DWORD reason, BOOL load_stat
 	if (reason == DLL_PROCESS_DETACH)
 	{
 		DBGPRINTF(("kexbasen: shfolder detached\n"));
-		SHGetFolderPathA_pfn = (SHGetFolderPathA_t)-1;
-		SHGetFolderPathW_pfn = (SHGetFolderPathW_t)-1;
+		pSHGetFolderPathA = RELOAD;
+		pSHGetFolderPathW = RELOAD;
 		hShfolder = NULL;
 	}
 	return TRUE;
 }
 
-/*
- * Protection against buggy apps which call FreeLibrary on
- * a DLL handle too many times.
- */
 static void protect_shfolder()
 {
 	DWORD fold;
@@ -93,17 +95,23 @@ static void unprotect_shfolder()
 	VirtualProtect((PVOID) entry_addr, sizeof(LONGJMP), fold, &fnew);
 }
 
-static PROC LoadShProc(LPCSTR proc)
+void uninit_SHGetFolderPath()
 {
-	static const char ShfolderFn[] = "SHFOLDER.DLL";
-	static const char Shell32Fn[] = "SHELL32.DLL";
-	PROC ret = NULL;
-	DWORD lasterr = GetLastError();
+	if (!hShfolder) return;
+
+	unprotect_shfolder();
+	hShfolder = NULL;
+}
+
+
+static PROC LoadShProc(LPSTR proc)
+{
+	static	const char ShfolderFn[] = "SHFOLDER.DLL";
+	PROC	ret;
+	DWORD	lasterr = GetLastError();
 	
 	//first try with shell32
-	if (!hShell32)
-		hShell32 = LoadLibrary(Shell32Fn);
-	if (hShell32) ret = kexGetProcAddress(hShell32, proc);
+	ret = GetDelayProc(Shell32, proc);
 	
 	//fallback to shfolder
 	if (!ret)
@@ -121,34 +129,50 @@ static PROC LoadShProc(LPCSTR proc)
 	return ret;
 }
 
-void uninit_SHGetFolderPath()
-{
-	if (!hShfolder) return;
 
-	unprotect_shfolder();
-	hShfolder = NULL;
-}
-
-/* MAKE_EXPORT SHGetFolderPathA_new=SHGetFolderPathA */
-HRESULT WINAPI SHGetFolderPathA_new(
+/* MAKE_EXPORT SHGetFolderPathA_fix=SHGetFolderPathA */
+HRESULT WINAPI SHGetFolderPathA_fix(
 		HWND hwndOwner, int nFolder, HANDLE hToken, DWORD dwFlags, LPSTR pszPath)
 {
-	if (SHGetFolderPathA_pfn == (void*)-1)
-		SHGetFolderPathA_pfn = (SHGetFolderPathA_t) LoadShProc("SHGetFolderPathA");
-	if (SHGetFolderPathA_pfn == NULL)
+	if (pSHGetFolderPathA == RELOAD)
+		pSHGetFolderPathA =  LoadShProc("SHGetFolderPathA");
+	if (pSHGetFolderPathA == NULL)
 		return E_NOTIMPL;
 	nFolder = folder_fix(nFolder);
-	return SHGetFolderPathA_pfn(hwndOwner, nFolder, hToken, dwFlags, pszPath);
+	return ((PROC5)pSHGetFolderPathA)(hwndOwner, nFolder, NULL, dwFlags, pszPath);
 }
 
-/* MAKE_EXPORT SHGetFolderPathW_new=SHGetFolderPathW */
-HRESULT WINAPI SHGetFolderPathW_new(
+/* MAKE_EXPORT SHGetFolderPathW_fix=SHGetFolderPathW */
+HRESULT WINAPI SHGetFolderPathW_fix(
 		HWND hwndOwner, int nFolder, HANDLE hToken, DWORD dwFlags, LPWSTR pszPath)
 {
-	if (SHGetFolderPathW_pfn == (void*)-1)
-		SHGetFolderPathW_pfn = (SHGetFolderPathW_t) LoadShProc("SHGetFolderPathW");
-	if (SHGetFolderPathW_pfn == NULL)
+	if (pSHGetFolderPathW == RELOAD)
+		pSHGetFolderPathW =  LoadShProc("SHGetFolderPathW");
+	if (pSHGetFolderPathW == NULL)
 		return E_NOTIMPL;
 	nFolder = folder_fix(nFolder);
-	return SHGetFolderPathW_pfn(hwndOwner, nFolder, hToken, dwFlags, pszPath);
+	return ((PROC5)pSHGetFolderPathW)(hwndOwner, nFolder, NULL, dwFlags, pszPath);
 }
+
+/* MAKE_EXPORT SHGetFolderPathAndSubDirA_xp=SHGetFolderPathAndSubDirA */
+HRESULT SHGetFolderPathAndSubDirA_xp (
+  HWND hwnd, int csidl, HANDLE hToken, DWORD dwFlags, LPCSTR pszSubDir, LPSTR pszPath
+)
+{
+  HRESULT hr = SHGetFolderPathA_fix (hwnd, csidl, hToken, dwFlags, pszPath);
+  if (hr == S_OK) PathAppendA (pszPath, pszSubDir);
+  return hr;
+}
+
+/* MAKE_EXPORT SHGetFolderPathAndSubDirW_xp=SHGetFolderPathAndSubDirW */
+HRESULT SHGetFolderPathAndSubDirW_xp (
+  HWND hwnd, int csidl, HANDLE hToken, DWORD dwFlags, LPCWSTR pwszSubDir, LPWSTR pwszPath
+)
+{
+  HRESULT hr = SHGetFolderPathW_fix (hwnd, csidl, hToken, dwFlags, pwszPath);
+  if (hr == S_OK) PathAppendW (pwszPath, pwszSubDir);
+  return hr;
+}
+
+
+

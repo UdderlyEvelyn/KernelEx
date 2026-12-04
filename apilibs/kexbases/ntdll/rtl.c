@@ -1,6 +1,8 @@
 /*
- *  KernelEx
+ *  kexbases\ntdll\rtl.c
+ *
  *  Copyright (C) 2013, Ley0k
+ *  Copyright (C) 2019, jumper
  *
  *  This file is part of KernelEx source code.
  *
@@ -16,51 +18,39 @@
  *  You should have received a copy of the GNU General Public License
  *  along with GNU Make; see the file COPYING.  If not, write to
  *  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
- *
  */
 
+#include "ntstatus.h"
+#include "common.h"
 #include "_ntdll_apilist.h"
-#include <limits.h>
-#include <stdio.h>
-#include <wchar.h>
+#include "../kernel32/_kernel32_apilist.h"
+//#include <limits.h>
 
-/* MAKE_EXPORT RtlCompareUnicodeString=RtlCompareUnicodeString */
-LONG
-NTAPI
-RtlCompareUnicodeString(
-	IN PUNICODE_STRING String1,
-	IN PUNICODE_STRING String2,
-	IN BOOLEAN CaseInsensitive)
+typedef LONG NTSTATUS;
+
+
+/* MAKE~EXPORT NlsMbOemCodePageTag_bool=NlsMbOemCodePageTag */
+// FIXME: for removed code?  WDK 3.51+
+bool NlsMbOemCodePageTag_bool = false;
+
+
+
+/* MAKE_EXPORT RtlAdjustPrivilege=RtlAdjustPrivilege */
+
+NTSTATUS NTAPI RtlAdjustPrivilege (
+	IN ULONG Privilege,
+	IN BOOLEAN NewValue,
+	IN BOOLEAN ForThread,
+	OUT PBOOLEAN OldValue)
 {
-	UINT uLength;
-	LONG result = 0;
-	LPCWSTR p1, p2;
-
-	uLength = min(String1->Length, String2->Length) / sizeof(WCHAR);
-	p1 = String1->Buffer;
-	p2 = String2->Buffer;
-
-	if(CaseInsensitive)
-	{
-		while (!result && uLength--)
-			result = towupper(*p1++) - towupper(*p2++);
-	}
-	else
-	{
-		while(!result && uLength--)
-			result = *p1++ - *p2++;
-	}
-
-	if (!result)
-		result = String1->Length - String2->Length;
-
-	return result;
+	return STATUS_SUCCESS;
 }
 
+
+
 /* MAKE_EXPORT RtlCopySid=RtlCopySid */
-NTSTATUS
-NTAPI
-RtlCopySid(
+
+NTSTATUS RtlCopySid (
 	IN ULONG BufferLength,
 	IN PSID Dest,
 	IN PSID Src
@@ -68,29 +58,42 @@ RtlCopySid(
 {
 	ULONG SidLength;
 
-	SidLength = RtlLengthSid(Src);
+	SidLength = RtlLengthSid (Src);
 
-	if(SidLength > BufferLength)
+	if (SidLength > BufferLength)
 		return STATUS_BUFFER_TOO_SMALL;
 
-	RtlMoveMemory(Dest, Src, SidLength);
+	RtlMoveMemory (Dest, Src, SidLength);
 	return STATUS_SUCCESS;
 }
 
+
+
+/* MAKE~EXPORT RtlCreateEnvironment=RtlCreateEnvironment */
+// use stub until implemented
+
+NTSTATUS RtlCreateEnvironment (IN BOOLEAN Inherit,
+					 OUT PVOID *Environment
+)
+{
+	return STATUS_SUCCESS;
+}
+
+
+
 /* MAKE_EXPORT RtlCreateSecurityDescriptor=RtlCreateSecurityDescriptor */
-NTSTATUS
-NTAPI
-RtlCreateSecurityDescriptor(
+
+NTSTATUS RtlCreateSecurityDescriptor (
 	IN PSECURITY_DESCRIPTOR SecurityDescriptor,
 	IN ULONG Revision 
 ) 		
 {
 	PISECURITY_DESCRIPTOR Sd = (PISECURITY_DESCRIPTOR)SecurityDescriptor;
 
-	if(Revision != SECURITY_DESCRIPTOR_REVISION)
+	if (Revision != SECURITY_DESCRIPTOR_REVISION)
 		return STATUS_UNKNOWN_REVISION;
 
-	RtlZeroMemory(Sd, sizeof(*Sd));
+	RtlZeroMemory (Sd, sizeof (*Sd));
 	Sd->Revision = SECURITY_DESCRIPTOR_REVISION;
 
 	return STATUS_SUCCESS;
@@ -98,16 +101,74 @@ RtlCreateSecurityDescriptor(
 
 
 
-/* MAKE_EXPORT RtlDeleteCriticalSection=RtlDeleteCriticalSection */
-NTSTATUS NTAPI RtlDeleteCriticalSection(
+/* MAKE_EXPORT RtlCreateTagHeap=RtlCreateTagHeap */
+
+ULONG RtlCreateTagHeap (IN HANDLE HeapHandle,
+		IN ULONG Flags,
+		IN PWSTR TagName,
+		IN PWSTR TagSubName 
+)
+{
+	return TRUE;
+}
+
+
+
+/* MAKE_EXPORT RtlCreateUserThread=RtlCreateUserThread */
+
+NTSTATUS RtlCreateUserThread (
+	IN HANDLE ProcessHandle,
+	IN PSECURITY_DESCRIPTOR SecurityDescriptor OPTIONAL,
+	IN BOOLEAN CreateSuspended,
+	IN ULONG StackZeroBits,
+	IN OUT PULONG StackReserved,
+	IN OUT PULONG StackCommit,
+	IN PVOID StartAddress,
+	IN PVOID StartParameter OPTIONAL,
+	OUT PHANDLE ThreadHandle,
+	OUT PCLIENT_ID ClientID
+)
+{
+	DWORD dwProcessId;
+	DWORD dwThreadId;
+
+	dwProcessId = GetProcessId_new (ProcessHandle);
+
+	if (dwProcessId == 0)
+		return STATUS_INVALID_PARAMETER;
+
+	*ThreadHandle = CreateRemoteThread_new (
+    ProcessHandle,
+    NULL,
+    *StackCommit,
+    (LPTHREAD_START_ROUTINE)StartAddress,
+    StartParameter,
+    CreateSuspended ? CREATE_SUSPENDED : 0,
+    &dwThreadId
+    );
+
+	if (dwThreadId == 0)
+		return GetLastError ();
+
+	ClientID->UniqueProcessId = dwProcessId;
+	ClientID->UniqueThreadId = dwThreadId;
+
+	return STATUS_SUCCESS;
+}
+
+
+
+/* MAKE_EXPORT RtlDeleteCriticalSection_new=RtlDeleteCriticalSection */
+
+NTSTATUS RtlDeleteCriticalSection_new (
 	RTL_CRITICAL_SECTION *crit
 )
 {
 	__try
 	{
-		DeleteCriticalSection_fix(crit);
+		DeleteCriticalSection (crit);
 	}
-	__except(EXCEPTION_EXECUTE_HANDLER)
+	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
 		return STATUS_INVALID_ADDRESS;
 	}
@@ -115,10 +176,11 @@ NTSTATUS NTAPI RtlDeleteCriticalSection(
 	return STATUS_SUCCESS;
 }
 
-/* MAKE_EXPORT RtlDosPathNameToNtPathName_U=RtlDosPathNameToNtPathName_U */
-BOOLEAN
-NTAPI
-RtlDosPathNameToNtPathName_U(
+
+
+/* MAKE~EXPORT RtlDosPathNameToNtPathName_U=RtlDosPathNameToNtPathName_U *
+
+BOOLEAN RtlDosPathNameToNtPathName_U (
 	IN PCWSTR DosName,
 	OUT PUNICODE_STRING NtName,
 	OUT PCWSTR *PartName,
@@ -128,39 +190,42 @@ RtlDosPathNameToNtPathName_U(
 	DWORD dwLength;
 	DWORD result;
 
-	if(IsBadUnicodeStringPtr(DosName, -1) ||
-	   IsBadWritePtr(NtName, sizeof(UNICODE_STRING)) ||
-	   IsBadWritePtr(PartName, sizeof(DWORD)) ||
-	   IsBadUnicodeStringPtr(*PartName, -1))
+	if (IsBadUnicodeStringPtr (DosName, -1) ||
+	   IsBadWritePtr (NtName, sizeof (UNICODE_STRING)) ||
+	   IsBadWritePtr (PartName, sizeof (DWORD)) ||
+	   IsBadUnicodeStringPtr (*PartName, -1))
 		return FALSE;
 
-	dwLength = wcslen(DosName);
+	dwLength = wcslen (DosName);
 
-	NtName->Buffer = (PWSTR)malloc(dwLength);
+	NtName->Buffer = (PWSTR)malloc (dwLength);
 
-	result = GetLongPathNameW_new(DosName,
+	result = GetLongPathNameW (DosName,
 								NtName->Buffer,
 								dwLength);
 
-	if(!result)
+	if (!result)
 	{
-		free(NtName->Buffer);
+		free (NtName->Buffer);
 		return FALSE;
 	}
 
 	return TRUE;
-}
+} */
 
-/* MAKE_EXPORT RtlEnterCriticalSection=RtlEnterCriticalSection */
-NTSTATUS NTAPI RtlEnterCriticalSection(
+
+
+/* MAKE_EXPORT RtlEnterCriticalSection_new=RtlEnterCriticalSection */
+
+NTSTATUS RtlEnterCriticalSection_new (
 	RTL_CRITICAL_SECTION *crit
 )
 {
 	__try
 	{
-		EnterCriticalSection_fix(crit);
+		EnterCriticalSection (crit);
 	}
-	__except(EXCEPTION_EXECUTE_HANDLER)
+	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
 		return STATUS_INVALID_ADDRESS;
 	}
@@ -168,141 +233,21 @@ NTSTATUS NTAPI RtlEnterCriticalSection(
 	return STATUS_SUCCESS;
 }
 
-/* MAKE_EXPORT RtlEqualUnicodeString=RtlEqualUnicodeString */
-BOOLEAN
-NTAPI
-RtlEqualUnicodeString(
-	IN CONST PUNICODE_STRING String1,
-	IN CONST PUNICODE_STRING String2,
-	IN BOOLEAN CaseInsensitive
-)
-{
-	if (String1->Length != String2->Length)
-		return FALSE;
 
-    return !RtlCompareUnicodeString(String1, String2, CaseInsensitive);
-}
-
-/* MAKE_EXPORT RtlExpandEnvironmentStrings_U=RtlExpandEnvironmentStrings_U */
-NTSTATUS
-NTAPI
-RtlExpandEnvironmentStrings_U(
-	IN PWSTR Environment,
-	IN PUNICODE_STRING Source,
-	OUT PUNICODE_STRING Destination,
-	OUT PULONG Length
-)
-{
-	DWORD dwLength;
-
-	dwLength = ExpandEnvironmentStringsW_new(Source->Buffer,
-											Destination->Buffer,
-											Destination->Length);
-
-	if(dwLength == 0)
-		return STATUS_INVALID_PARAMETER;
-
-	*Length = dwLength;
-
-	return STATUS_SUCCESS;
-}
-
-/* MAKE_EXPORT RtlFreeOemString=RtlFreeOemString */
-VOID
-NTAPI
-RtlFreeOemString(IN POEM_STRING OemString)
-{
-    if(OemString->Buffer)
-	{
-		HeapFree(GetProcessHeap(),
-				0,
-				OemString->Buffer);
-	}
-}
 
 /* MAKE_EXPORT RtlFreeSid=RtlFreeSid */
-PVOID
-NTAPI
-RtlFreeSid(IN PSID Sid)
+
+PVOID RtlFreeSid (IN PSID Sid)
 {
-	RtlZeroMemory(Sid, sizeof(SID));
+	RtlZeroMemory (Sid, sizeof (SID));
 	return NULL;
 }
 
-/* MAKE_EXPORT RtlFreeUnicodeString=RtlFreeUnicodeString */
-VOID
-NTAPI
-RtlFreeUnicodeString(IN PUNICODE_STRING UnicodeString)
-{
-	if(UnicodeString->Buffer)
-	{
-		HeapFree(GetProcessHeap(),
-				0,
-				UnicodeString->Buffer);
 
-		RtlZeroMemory(UnicodeString, sizeof(UNICODE_STRING));
-	}
-}
-
-/* MAKE_EXPORT RtlInitAnsiString=RtlInitAnsiString */
-VOID
-NTAPI
-RtlInitAnsiString(
-  IN OUT	PANSI_STRING DestinationString,
-  IN		PCSZ SourceString
-)
-{
-    SIZE_T Size;
-
-	if (SourceString)
-	{
-		Size = strlen(SourceString);
-		if (Size > (USHRT_MAX - sizeof(CHAR)))
-			Size = USHRT_MAX - sizeof(CHAR);
-
-		DestinationString->Length = (USHORT)Size;
-		DestinationString->MaximumLength = (USHORT)Size + sizeof(CHAR);
-	}
-	else
-	{
-		DestinationString->Length = 0;
-		DestinationString->MaximumLength = 0;
-	}
-
-	DestinationString->Buffer = (PCHAR)SourceString;
-}
-
-/* MAKE_EXPORT RtlInitAnsiStringEx=RtlInitAnsiStringEx */
-NTSTATUS NTAPI RtlInitAnsiStringEx(
-  IN OUT	PANSI_STRING DestinationString,
-  IN		PCSZ SourceString
-)
-{
-    SIZE_T Size;
-
-	if (SourceString)
-	{
-		Size = strlen(SourceString);
-		if (Size > (USHRT_MAX - sizeof(CHAR)))
-			return STATUS_NAME_TOO_LONG;
-
-		DestinationString->Length = (USHORT)Size;
-		DestinationString->MaximumLength = (USHORT)Size + sizeof(CHAR);
-	}
-	else
-	{
-		DestinationString->Length = 0;
-		DestinationString->MaximumLength = 0;
-	}
-
-	DestinationString->Buffer = (PCHAR)SourceString;
-	return STATUS_SUCCESS;
-}
 
 /* MAKE_EXPORT RtlInitializeBitMap=RtlInitializeBitMap */
-VOID
-NTAPI
-RtlInitializeBitMap(
+
+VOID RtlInitializeBitMap (
 	OUT PRTL_BITMAP BitMapHeader,
 	IN PULONG BitMapBuffer,
 	IN ULONG SizeOfBitMap
@@ -312,16 +257,19 @@ RtlInitializeBitMap(
 	BitMapHeader->Buffer = BitMapBuffer;
 }
 
-/* MAKE_EXPORT RtlInitializeCriticalSection=RtlInitializeCriticalSection */
-NTSTATUS NTAPI RtlInitializeCriticalSection(
+
+
+/* MAKE_EXPORT RtlInitializeCriticalSection_new=RtlInitializeCriticalSection */
+
+NTSTATUS RtlInitializeCriticalSection_new (
 	RTL_CRITICAL_SECTION *crit
 )
 {
 	__try
 	{
-		InitializeCriticalSection(crit);
+		InitializeCriticalSection (crit);
 	}
-	__except(EXCEPTION_EXECUTE_HANDLER)
+	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
 		return STATUS_INVALID_ADDRESS;
 	}
@@ -329,38 +277,36 @@ NTSTATUS NTAPI RtlInitializeCriticalSection(
 	return STATUS_SUCCESS;
 }
 
-/* MAKE_EXPORT RtlInitializeCriticalSectionAndSpinCount=RtlInitializeCriticalSectionAndSpinCount */
-NTSTATUS NTAPI RtlInitializeCriticalSectionAndSpinCount(
+
+
+/* MAKE_EXPORT RtlInitializeCriticalSectionAndSpinCount_new=RtlInitializeCriticalSectionAndSpinCount */
+
+NTSTATUS RtlInitializeCriticalSectionAndSpinCount_new (
 	RTL_CRITICAL_SECTION *crit,
 	ULONG spincount
 )
 {
-	__try
-	{
-		InitializeCriticalSectionAndSpinCount_new(crit, spincount);
-	}
-	__except(EXCEPTION_EXECUTE_HANDLER)
-	{
-		return STATUS_INVALID_ADDRESS;
-	}
-
-	return STATUS_SUCCESS;
+	return RtlInitializeCriticalSection_new (crit);
 }
 
-/* MAKE_EXPORT RtlInitializeCriticalSectionEx=RtlInitializeCriticalSectionEx */
-NTSTATUS NTAPI RtlInitializeCriticalSectionEx(
+
+
+/* MAKE_EXPORT RtlInitializeCriticalSectionEx_new=RtlInitializeCriticalSectionEx */
+
+NTSTATUS RtlInitializeCriticalSectionEx_new (
 	RTL_CRITICAL_SECTION *crit,
 	ULONG spincount,
 	ULONG flags
 )
 {
-	return RtlInitializeCriticalSectionAndSpinCount(crit, spincount);
+	return RtlInitializeCriticalSection_new (crit);
 }
 
+
+
 /* MAKE_EXPORT RtlInitializeSid=RtlInitializeSid */
-NTSTATUS
-NTAPI
-RtlInitializeSid(
+
+NTSTATUS RtlInitializeSid (
 	IN PSID Sid,
 	IN PSID_IDENTIFIER_AUTHORITY IdentifierAuthority,
 	IN UCHAR SubAuthorityCount
@@ -375,39 +321,19 @@ RtlInitializeSid(
     return STATUS_SUCCESS;
 }
 
-/* MAKE_EXPORT RtlInitUnicodeString=RtlInitUnicodeString */
-VOID NTAPI RtlInitUnicodeString(
-    IN OUT PUNICODE_STRING DestinationString,
-    IN PCWSTR SourceString
-)
-{
-	SIZE_T Size;
 
-	if(SourceString)
-	{
-		Size = wcslen(SourceString) * sizeof(WCHAR);
-		DestinationString->Length = (USHORT)Size;
-		DestinationString->MaximumLength = (USHORT)Size + sizeof(WCHAR);
-	}
-	else
-	{
-		DestinationString->Length = 0;
-		DestinationString->MaximumLength = 0;
-	}
 
-	DestinationString->Buffer = (PWCHAR)SourceString;
-}
+/* MAKE_EXPORT RtlLeaveCriticalSection_new=RtlLeaveCriticalSection */
 
-/* MAKE_EXPORT RtlLeaveCriticalSection=RtlLeaveCriticalSection */
-NTSTATUS NTAPI RtlLeaveCriticalSection(
+NTSTATUS RtlLeaveCriticalSection_new (
 	RTL_CRITICAL_SECTION *crit
 )
 {
 	__try
 	{
-		LeaveCriticalSection(crit);
+		LeaveCriticalSection (crit);
 	}
-	__except(EXCEPTION_EXECUTE_HANDLER)
+	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
 		return STATUS_INVALID_ADDRESS;
 	}
@@ -415,117 +341,48 @@ NTSTATUS NTAPI RtlLeaveCriticalSection(
 	return STATUS_SUCCESS;
 }
 
+
+
 /* MAKE_EXPORT RtlLengthRequiredSid=RtlLengthRequiredSid */
-ULONG
-NTAPI
-RtlLengthRequiredSid(IN ULONG SubAuthorityCount)
+
+ULONG RtlLengthRequiredSid (IN ULONG SubAuthorityCount)
 {
-	return (ULONG)FIELD_OFFSET(SID,
+	return (ULONG)FIELD_OFFSET (SID,
 							SubAuthority[SubAuthorityCount]);
 }
 
+
+
 /* MAKE_EXPORT RtlLengthSid=RtlLengthSid */
-ULONG
-NTAPI
-RtlLengthSid(IN PSID Sid)
+
+ULONG RtlLengthSid (IN PSID Sid)
 {
 	PISID ISid = (PISID)Sid;
 
-	return (ULONG)FIELD_OFFSET(SID,
+	return (ULONG)FIELD_OFFSET (SID,
 							SubAuthority[ISid->SubAuthorityCount]);
 }
 
-/* MAKE_EXPORT RtlOemToUnicodeN=RtlOemToUnicodeN */
-NTSTATUS
-NTAPI
-RtlOemToUnicodeN(
-	PWCHAR UnicodeString,
-	ULONG UnicodeSize,
-	PULONG ResultSize,
-	PCCH OemString,
-	ULONG OemSize
-)
-{
-	ULONG uSize;
 
-	uSize = MultiByteToWideChar(CP_ACP,
-								0,
-								OemString,
-								OemSize,
-								UnicodeString,
-								UnicodeSize);
-
-	if(uSize == 0)
-		return STATUS_INVALID_PARAMETER;
-
-	if(!IsBadWritePtr(ResultSize, sizeof(ULONG)))
-		*ResultSize = uSize;
-
-	return STATUS_SUCCESS;
-}
-
-/* MAKE_EXPORT RtlPrefixUnicodeString=RtlPrefixUnicodeString */
-BOOLEAN
-NTAPI
-RtlPrefixUnicodeString(
-    PUNICODE_STRING String1,
-    PUNICODE_STRING String2,
-    BOOLEAN  CaseInsensitive)
-{
-	PWCHAR pc1;
-	PWCHAR pc2;
-	ULONG Length;
-
-	if(String2->Length < String1->Length)
-		return FALSE;
-
-	Length = String1->Length / 2;
-	pc1 = String1->Buffer;
-	pc2  = String2->Buffer;
-
-	if(pc1 && pc2)
-	{
-		if(CaseInsensitive)
-		{
-			while(Length--)
-			{
-				if (towupper(*pc1++) !=
-					towupper(*pc2++))
-					return FALSE;
-			}
-		}
-		else
-		{
-			while(Length--)
-			{
-				if(*pc1++ != *pc2++)
-					return FALSE;
-			}
-		}
-
-		return TRUE;
-	}
-
-	return FALSE;
-}
 
 /* MAKE_EXPORT RtlRaiseStatus=RtlRaiseStatus */
-VOID
-NTAPI
-RtlRaiseStatus(IN NTSTATUS Status)
-{
-	DWORD dwError = RtlNtStatusToDosError(Status);
 
-	RaiseException(dwError,
+VOID RtlRaiseStatus (IN NTSTATUS Status)
+// See www.codewarrior.cn for change
+{
+	//DWORD dwError = RtlNtStatusToDosError (Status);
+
+	RaiseException (Status, //dwError,
 				0,
 				0,
 				NULL);
 }
 
+
+
 /* MAKE_EXPORT RtlSubAuthoritySid=RtlSubAuthoritySid */
-PULONG
-NTAPI
-RtlSubAuthoritySid(
+
+PULONG RtlSubAuthoritySid (
 	IN PSID Sid,
 	IN ULONG SubAuthority
 )
@@ -536,10 +393,11 @@ RtlSubAuthoritySid(
     return (PULONG)&ISid->SubAuthority[SubAuthority];
 }
 
+
+
 /* MAKE_EXPORT RtlSystemTimeToLocalTime=RtlSystemTimeToLocalTime */
-NTSTATUS
-NTAPI
-RtlSystemTimeToLocalTime(
+
+NTSTATUS RtlSystemTimeToLocalTime (
 	IN PLARGE_INTEGER SystemTime,
 	OUT PLARGE_INTEGER LocalTime
 )
@@ -547,10 +405,10 @@ RtlSystemTimeToLocalTime(
 	FILETIME FileTime, LocalFileTime;
 	SYSTEMTIME cSystemTime;
 
-	GetSystemTime(&cSystemTime);
-	SystemTimeToFileTime(&cSystemTime, &FileTime);
+	GetSystemTime (&cSystemTime);
+	SystemTimeToFileTime (&cSystemTime, &FileTime);
 
-	FileTimeToLocalFileTime(&FileTime, &LocalFileTime);
+	FileTimeToLocalFileTime (&FileTime, &LocalFileTime);
 
 	LocalTime->QuadPart = LocalFileTime.dwLowDateTime +
 						  LocalFileTime.dwHighDateTime;
@@ -558,16 +416,19 @@ RtlSystemTimeToLocalTime(
 	return STATUS_SUCCESS;
 }
 
-/* MAKE_EXPORT RtlTryEnterCriticalSection=RtlTryEnterCriticalSection */
-NTSTATUS NTAPI RtlTryEnterCriticalSection(
+
+
+/* MAKE_EXPORT RtlTryEnterCriticalSection_new=RtlTryEnterCriticalSection */
+
+NTSTATUS RtlTryEnterCriticalSection_new (
 	RTL_CRITICAL_SECTION *crit
 )
 {
 	__try
 	{
-		TryEnterCriticalSection_new(crit);
+		TryEnterCriticalSection_new (crit);
 	}
-	__except(EXCEPTION_EXECUTE_HANDLER)
+	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
 		return STATUS_INVALID_ADDRESS;
 	}
@@ -575,127 +436,121 @@ NTSTATUS NTAPI RtlTryEnterCriticalSection(
 	return STATUS_SUCCESS;
 }
 
-/* MAKE_EXPORT RtlUnicodeStringToOemString=RtlUnicodeStringToOemString */
-NTSTATUS
-NTAPI
-RtlUnicodeStringToOemString(
-	IN OUT POEM_STRING OemDest,
-	IN PUNICODE_STRING UniSource,
-	IN BOOLEAN  AllocateDestinationString
+
+
+#define TICKSPERSEC 10000000
+#define TICKSTO1970 0x019db1ded53e8000
+#define TICKSTO1980 0x01a8e79fe1d58000
+
+/* MAKE_EXPORT RtlTimeToSecondsSince1970_new=RtlTimeToSecondsSince1970 */
+
+BOOL NTAPI RtlTimeToSecondsSince1970_new (
+  IN  PLARGE_INTEGER pliTime,
+  OUT PULONG pSecondsSince1970
 )
 {
-	NTSTATUS Status;
-	ULONG Length;
-	ULONG Index;
- 
-	Length = wcslen(UniSource->Buffer);
- 
-	if(Length > 65535)
-		return STATUS_INVALID_PARAMETER_2;
- 
-	OemDest->Length = (USHORT)Length - sizeof(CHAR);
- 
-	if(AllocateDestinationString)
-	{
-		OemDest->Buffer = (PSTR)HeapAlloc(GetProcessHeap,
-									0,
-									Length);
-
-		OemDest->MaximumLength = (USHORT)Length;
- 
-		if(!OemDest->Buffer)
-			return STATUS_NO_MEMORY;
-	}
-	else if(OemDest->Length >= OemDest->MaximumLength)
-		return STATUS_BUFFER_OVERFLOW;
- 
-	Status = RtlUnicodeToOemN(UniSource->Buffer,
-							UniSource->Length,
-							&Index,
-							OemDest->Buffer,
-							OemDest->Length);
- 
-	if(!NT_SUCCESS(Status) && AllocateDestinationString)
-	{
-		HeapFree(GetProcessHeap(),
-				0,
-				OemDest->Buffer);
-
-		OemDest->Buffer = NULL;
-		return Status;
-	}
- 
-	OemDest->Buffer[Index] = ANSI_NULL;
-	return Status;
+  LARGE_INTEGER liSeconds;
+  liSeconds.QuadPart = (pliTime->QuadPart - TICKSTO1970) / TICKSPERSEC;
+  if (liSeconds.HighPart != 0)
+    return FALSE;
+  *pSecondsSince1970 = liSeconds.LowPart;
+  return TRUE;
 }
 
-/* MAKE_EXPORT RtlUnicodeToOemN=RtlUnicodeToOemN */
-NTSTATUS
-NTAPI
-RtlUnicodeToOemN(
-	PWCHAR UnicodeString,
-	ULONG UnicodeSize,
-	PULONG ResultSize,
-	PCCH OemString,
-	ULONG OemSize
+
+/* MAKE_EXPORT RtlTimeToSecondsSince1980_new=RtlTimeToSecondsSince1980 */
+
+BOOL NTAPI RtlTimeToSecondsSince1980_new (
+  IN  PLARGE_INTEGER pliTime,
+  OUT PULONG pSecondsSince1980
 )
 {
-	ULONG uSize;
-
-	uSize = WideCharToMultiByte(CP_ACP,
-								0,
-								UnicodeString,
-								UnicodeSize,
-								(LPSTR)OemString,
-								OemSize,
-								NULL,
-								NULL);
-
-	if(uSize == 0)
-		return STATUS_INVALID_PARAMETER;
-
-	if(!IsBadWritePtr(ResultSize, sizeof(ULONG)))
-		*ResultSize = uSize;
-
-	return STATUS_SUCCESS;
+  LARGE_INTEGER liSeconds;
+  liSeconds.QuadPart = (pliTime->QuadPart - TICKSTO1980) / TICKSPERSEC;
+  if (liSeconds.HighPart != 0)
+    return FALSE;
+  *pSecondsSince1980 = liSeconds.LowPart;
+  return TRUE;
 }
 
-/* MAKE_EXPORT RtlUpcaseUnicodeChar=RtlUpcaseUnicodeChar */
-WCHAR NTAPI
-RtlUpcaseUnicodeChar(IN WCHAR Source)
-{
-	return towupper(Source);
-}
 
-/* MAKE_EXPORT RtlUpcaseUnicodeString=RtlUpcaseUnicodeString */
-NTSTATUS
-NTAPI
-RtlUpcaseUnicodeString(
-	IN OUT PUNICODE_STRING UniDest,
-	IN PUNICODE_STRING UniSource,
-	IN BOOLEAN AllocateDestinationString 
+
+/* MAKE_EXPORT RtlSecondsSince1970ToTime_new=RtlSecondsSince1970ToTime */
+
+VOID NTAPI RtlSecondsSince1970ToTime_new (
+  IN  ULONG uSecondsSince1970,
+  OUT PLARGE_INTEGER pliTime
 )
 {
-	ULONG i, j;
-
-	if(AllocateDestinationString == TRUE)
-	{
-		UniDest->MaximumLength = UniSource->Length;
-		UniDest->Buffer = (PWSTR)HeapAlloc(GetProcessHeap(),
-										0,
-										UniDest->MaximumLength);
-
-		if(UniDest->Buffer == NULL)
-			return STATUS_NO_MEMORY;
-    }
-	else if(UniSource->Length > UniDest->MaximumLength)
-		return STATUS_BUFFER_OVERFLOW;
-
-	j = UniSource->Length / sizeof(WCHAR);
-
-	for (i = 0; i < j; i++)
-		UniDest->Buffer[i] = RtlUpcaseUnicodeChar(UniSource->Buffer[i]);
-
-	UniDest->Length = UniSource->Length;
-	return STATUS_SUCCESS;
+  pliTime->QuadPart = ((LONGLONG)uSecondsSince1970 * TICKSPERSEC) + TICKSTO1970;
 }
+
+
+
+/* MAKE_EXPORT RtlSecondsSince1980ToTime_new=RtlSecondsSince1980ToTime */
+
+VOID NTAPI RtlSecondsSince1980ToTime_new (
+  IN  ULONG uSecondsSince1980,
+  OUT PLARGE_INTEGER pliTime
+)
+{
+  pliTime->QuadPart = ((LONGLONG)uSecondsSince1980 * TICKSPERSEC) + TICKSTO1980;
+}
+
+
+#if 0
+/* MAKE~EXPORT RtlFillMemory_fwd=RtlFillMemory */
+
+void RtlFillMemory_fwd (
+  PVOID Dest,
+  SIZE_T Length,
+  BYTE Fill
+)
+{
+	RtlFillMemory (Dest, Length, Fill);
+}
+
+
+
+/* MAKE~EXPORT RtlMoveMemory_fwd=RtlMoveMemory */
+
+void RtlMoveMemory_fwd (
+  PVOID Dest,
+  const VOID* Src,
+  SIZE_T Length
+)
+{
+	RtlMoveMemory (Dest, Src, Length);
+}
+
+
+//#undef RtlZeroMemory
+//extern RtlZeroMemory(PVOID Dest, SIZE_T Length);
+
+
+/* MAKE~EXPORT RtlZeroMemory_fwd=RtlZeroMemory */
+
+void RtlZeroMemory_fwd (
+  PVOID Dest,
+  SIZE_T Length
+)
+{
+	RtlZeroMemory (Dest, Length);
+}
+#endif
+
+
+/* MAKE_EXPORT RtlInterlockedCompareExchange64_new=RtlInterlockedCompareExchange64 */
+
+LONGLONG WINAPI RtlInterlockedCompareExchange64_new (LONGLONG *dest, LONGLONG xchg, LONGLONG comp)
+{ LONGLONG orig;
+
+  if ((orig= *dest) == comp)
+    *dest = xchg;
+  return orig;
+}
+
+
+// sdk/lib/rtl/critical.c
+//RtlIsCriticalSectionLocked 5.2
+//RtlIsCriticalSectionLockedByThread 5.2
