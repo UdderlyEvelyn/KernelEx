@@ -3,7 +3,7 @@
 CC  = gcc
 CXX = g++
 RCC = windres
-OBJ = psapi.o
+OBJ = newapis.o psapi.o
 RES = 
 DEF = psapi.def
 LIBS = -nostdlib -lkernel32 -L../../common -lkernelex

@@ -50,3 +50,12 @@ apilibs/**/_*_apilist.c (29 files),overlay,updates/jumper/4.5.2019.24/_apilist.2
 common/version.h,patched,26pre2 KernelEx.dll disassembly (kexGetKEXVersion=0x04161A02)+sheet.dll resources,Ghidra headless decompilation,manual edit,KEX22 version metadata
 sheet/sheet.cpp,patched,26pre2 sheet.dll decompilation/resource strings,Ghidra headless decompilation,manual edit,version display major.minor.patch for 0xMMmmPPpp
 sheet/sheet.rc,patched,26pre2 sheet.dll VS_VERSION_INFO strings,strings -el,manual edit,Kex22 version metadata and URLs
+auxiliary/psapi/newapis.c,added,updates/jumper/2020-05-15/psapi.dll,Ghidra headless decompilation,manual source synthesis,2020 psapi new APIs and stubs
+auxiliary/psapi/psapi.def,rewritten,updates/jumper/2020-05-15/psapi.dll export table,objdump export parsing,manual edit,exact ordinals 1..27 and aliases
+auxiliary/psapi/makefile,patched,updates/jumper/2020-05-15/psapi.dll,Ghidra decompilation port,manual edit,add newapis.o
+auxiliary/psapi/makefile.msv,patched,updates/jumper/2020-05-15/psapi.dll,Ghidra decompilation port,manual edit,add newapis.obj
+auxiliary/uxtheme/delta2020.c,added,updates/jumper/2020-05-15/uxtheme.dll,Ghidra headless decompilation,manual source synthesis,2020 uxtheme stubs and real functions
+auxiliary/uxtheme/uxtheme.c,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,removed duplicate UNIMPL stubs now implemented in delta2020.c
+auxiliary/uxtheme/uxtheme.def,rewritten,updates/jumper/2020-05-15/uxtheme.dll export table,objdump export parsing,manual edit,exact ordinals and aliases
+auxiliary/uxtheme/makefile,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,add delta2020.o
+auxiliary/uxtheme/makefile.msv,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,add delta2020.obj

@@ -1,19 +1,29 @@
 LIBRARY psapi.dll BASE=0x7D020000
 EXPORTS
-	GetProcessFlags
-	GetProcessId=GetProcessId_new
-	EnumProcesses
-	EnumProcessModules
-	GetModuleBaseNameA
-	GetModuleBaseNameW
-	GetModuleFileNameExA
-	GetModuleFileNameExW
-	GetProcessImageFileNameA
-	GetProcessImageFileNameW
-	GetProcessMemoryInfo
-	QueryWorkingSet
-	QueryWorkingSetEx
-	InitializeProcessForWsWatch
-	EnumPageFilesA
-	EnumPageFilesW
-	EmptyWorkingSet
+	EmptyWorkingSet @1
+	EnumDeviceDrivers @2
+	EnumPageFilesA @3
+	EnumPageFilesW @4
+	EnumProcessModules @5
+	EnumProcessModulesEx @6
+	EnumProcesses @7
+	GetDeviceDriverBaseNameA=EnumDeviceDrivers @8
+	GetDeviceDriverBaseNameW=EnumDeviceDrivers @9
+	GetDeviceDriverFileNameA=EnumDeviceDrivers @10
+	GetDeviceDriverFileNameW=EnumDeviceDrivers @11
+	GetMappedFileNameA @12
+	GetMappedFileNameW=GetMappedFileNameA @13
+	GetModuleBaseNameA @14
+	GetModuleBaseNameW @15
+	GetModuleFileNameExA @16
+	GetModuleFileNameExW @17
+	GetModuleInformation @18
+	GetPerformanceInfo=EnumPageFilesA @19
+	GetProcessImageFileNameA @20
+	GetProcessImageFileNameW @21
+	GetProcessMemoryInfo @22
+	GetWsChanges=EnumDeviceDrivers @23
+	GetWsChangesEx=EnumDeviceDrivers @24
+	InitializeProcessForWsWatch @25
+	QueryWorkingSet @26
+	QueryWorkingSetEx @27

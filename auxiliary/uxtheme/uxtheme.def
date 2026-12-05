@@ -1,50 +1,56 @@
 LIBRARY uxtheme.dll BASE=0x7D030000
 EXPORTS
-	CloseThemeData
-	DrawThemeBackground
-	DrawThemeBackgroundEx
-	DrawThemeEdge
-	DrawThemeIcon
-	DrawThemeParentBackground
-	DrawThemeText
-	EnableThemeDialogTexture
-	EnableTheming
-	GetCurrentThemeName
-	GetThemeAppProperties
-	GetThemeBackgroundContentRect
-	GetThemeBackgroundExtent
-	GetThemeBackgroundRegion
-	GetThemeBool
-	GetThemeColor
-	GetThemeDocumentationProperty
-	GetThemeEnumValue
-	GetThemeFilename
-	GetThemeFont
-	GetThemeInt
-	GetThemeIntList
-	GetThemeMargins
-	GetThemeMetric
-	GetThemePartSize
-	GetThemePosition
-	GetThemePropertyOrigin
-	GetThemeRect
-	GetThemeString
-	GetThemeSysBool
-	GetThemeSysColor
-	GetThemeSysColorBrush
-	GetThemeSysFont
-	GetThemeSysInt
-	GetThemeSysSize
-	GetThemeSysString
-	GetThemeTextExtent
-	GetThemeTextMetrics
-	GetWindowTheme
-	HitTestThemeBackground
-	IsAppThemed
-	IsThemeActive
-	IsThemeBackgroundPartiallyTransparent
-	IsThemeDialogTextureEnabled
-	IsThemePartDefined
-	OpenThemeData
-	SetThemeAppProperties
-	SetWindowTheme
+	BeginBufferedPaint @5
+	BufferedPaintInit @6
+	BufferedPaintUnInit=BufferedPaintInit @12
+	CloseThemeData @37
+	DrawThemeBackground @38
+	DrawThemeBackgroundEx @39
+	DrawThemeEdge @40
+	DrawThemeIcon @41
+	DrawThemeParentBackground @42
+	DrawThemeText @47
+	EnableThemeDialogTexture @49
+	EnableTheming @50
+	EndBufferedPaint @51
+	GetCurrentThemeName @52
+	GetThemeAppProperties @53
+	GetThemeBackgroundContentRect @54
+	GetThemeBackgroundExtent=DrawThemeBackgroundEx @55
+	GetThemeBackgroundRegion=DrawThemeBackgroundEx @56
+	GetThemeBool=BeginBufferedPaint @57
+	GetThemeColor @58
+	GetThemeDocumentationProperty @59
+	GetThemeEnumValue=BeginBufferedPaint @64
+	GetThemeFilename=DrawThemeBackgroundEx @65
+	GetThemeFont @66
+	GetThemeInt=BeginBufferedPaint @67
+	GetThemeIntList=BeginBufferedPaint @68
+	GetThemeMargins=DrawThemeIcon @69
+	GetThemeMetric=DrawThemeBackgroundEx @70
+	GetThemePartSize @71
+	GetThemePosition=BeginBufferedPaint @72
+	GetThemePropertyOrigin=BeginBufferedPaint @73
+	GetThemeRect=BeginBufferedPaint @74
+	GetThemeString=DrawThemeBackgroundEx @75
+	GetThemeSysBool @76
+	GetThemeSysColor @77
+	GetThemeSysColorBrush @78
+	GetThemeSysFont @79
+	GetThemeSysInt @80
+	GetThemeSysSize @81
+	GetThemeSysString @82
+	GetThemeTextExtent @83
+	GetThemeTextMetrics @84
+	GetWindowTheme @85
+	HitTestThemeBackground @86
+	IsAppThemed=GetThemeAppProperties @87
+	IsThemeActive=GetThemeAppProperties @88
+	IsThemeBackgroundPartiallyTransparent @89
+	IsThemeDialogTextureEnabled=GetWindowTheme @90
+	IsThemePartDefined=IsThemeBackgroundPartiallyTransparent @91
+	OpenThemeData @92
+	OpenThemeDataEx @61
+	SetThemeAppProperties=GetWindowTheme @93
+	SetWindowTheme=OpenThemeDataEx @94
+	ThemeInitApiHook @95

@@ -1,6 +1,6 @@
 # Makefile for Microsoft Visual C++ Compiler (MSVC)
 
-OBJ = psapi.obj
+OBJ = newapis.obj psapi.obj
 RES = 
 DEF = /DEF:psapi.def
 BIN = ..\..\output-i386\Release\psapi.dll

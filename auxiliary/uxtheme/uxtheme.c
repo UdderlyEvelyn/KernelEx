@@ -47,37 +47,24 @@ BOOL WINAPI DllMain (HINSTANCE hinstDLL, DWORD fdwReason, BOOL bLoadStatic)
 	return TRUE;
 }
 
-UNIMPL_FUNC(CloseThemeData, 1, _E_NOTIMPL);
-UNIMPL_FUNC(DrawThemeBackground, 6, _E_NOTIMPL);
-UNIMPL_FUNC(DrawThemeBackgroundEx, 6, _E_NOTIMPL);
 UNIMPL_FUNC(DrawThemeEdge, 8, _E_NOTIMPL);
 UNIMPL_FUNC(DrawThemeIcon, 7, _E_NOTIMPL);
 UNIMPL_FUNC(DrawThemeParentBackground, 3, _E_NOTIMPL);
-UNIMPL_FUNC(DrawThemeText, 9, _E_NOTIMPL);
-UNIMPL_FUNC(EnableThemeDialogTexture, 2, _E_NOTIMPL);
-UNIMPL_FUNC(EnableTheming, 1, _E_NOTIMPL);
-UNIMPL_FUNC(GetCurrentThemeName, 6, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeAppProperties, 0, 0);
-UNIMPL_FUNC(GetThemeBackgroundContentRect, 6, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeBackgroundExtent, 6, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeBackgroundRegion, 6, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeBool, 5, _E_NOTIMPL);
-UNIMPL_FUNC(GetThemeColor, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeDocumentationProperty, 4, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeEnumValue, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeFilename, 6, _E_NOTIMPL);
-UNIMPL_FUNC(GetThemeFont, 6, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeInt, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeIntList, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeMargins, 7, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeMetric, 6, _E_NOTIMPL);
-UNIMPL_FUNC(GetThemePartSize, 7, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemePosition, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemePropertyOrigin, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeRect, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetThemeString, 6, _E_NOTIMPL);
-UNIMPL_FUNC(GetThemeTextExtent, 9, _E_NOTIMPL);
-UNIMPL_FUNC(GetThemeTextMetrics, 5, _E_NOTIMPL);
 UNIMPL_FUNC(GetWindowTheme, 1, 0);
 UNIMPL_FUNC(HitTestThemeBackground, 10, _E_NOTIMPL);
 UNIMPL_FUNC(IsAppThemed, 0, FALSE);

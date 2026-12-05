@@ -3,7 +3,7 @@
 CC  = gcc
 CXX = g++
 RCC = windres
-OBJ = uxtheme.o
+OBJ = delta2020.o uxtheme.o
 RES = 
 DEF = uxtheme.def
 LIBS = kord.a -nostdlib -lkernel32

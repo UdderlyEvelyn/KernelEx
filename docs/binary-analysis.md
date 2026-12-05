@@ -146,3 +146,40 @@ Ported from these findings:
 - `common/version.h`: KEXVERSION `4,22,26,2`, KEXVERSION_STR `4.22.26.2`, KEXVERSION_CODE `0x04161A02` (from 26pre2 `kexGetKEXVersion` disassembly).
 - `sheet/sheet.cpp`: display `major.minor.patch` from `0xMMmmPPpp` version code (was `ver & 0xffff`, giving 6658 for 26pre2).
 - `sheet/sheet.rc`: version metadata aligned to Kex22 26pre2 (KEXVERSION macros, product/company/private build/URL). `common/kexversion.h` remains the historical jumper 2019 reference and is not used by the build.
+
+## Auxiliary DLL updates (2020-05-15) ported from Ghidra decompilation
+
+Compared `updates/jumper/4.5.2019.24` stock aux DLLs from the TMT package
+(`PSAPI.DLL`, `UXTHEME.DLL`, 2011 timestamps) with `updates/jumper/2020-05-15/psapi.dll`
+and `uxtheme.dll` using headless Ghidra `ExportDecomp` + normalized function matching.
+
+### psapi.dll
+- 2020 exports 27 APIs (vs 17 in stock): new `EnumDeviceDrivers`,
+  `EnumProcessModulesEx`, `GetMappedFileNameA/W`, `GetModuleInformation`,
+  device-driver name stubs, `GetPerformanceInfo`, `GetWsChanges/Ex`.
+- Decompilation: most new exports are `SetLastError(ERROR_CALL_NOT_IMPLEMENTED); return FALSE/0`
+  aliases; `GetModuleInformation` reads a 0x1000 PE header image and reports
+  base/SizeOfImage/EntryPoint; `EnumProcesses`/`EnumProcessModules` logic is otherwise unchanged.
+- Ported:
+  - `auxiliary/psapi/newapis.c` (new APIs, exact stub behavior + GetModuleInformation).
+  - `auxiliary/psapi/psapi.def` rewritten with 2020 exact ordinals (1..27) and aliases.
+  - `auxiliary/psapi/makefile` / `makefile.msv` include `newapis.o/obj`.
+
+### uxtheme.dll
+- 2020 exports 54 named APIs with ordinals/gaps matching the binary
+  (BeginBufferedPaint @5, BufferedPaintInit @6, BufferedPaintUnInit @12,
+  OpenThemeDataEx @61, ThemeInitApiHook @95, ...). Many exports alias to a
+  shared E_NOTIMPL stub (decomp showed identical function addresses).
+- Decompilation ported to `auxiliary/uxtheme/delta2020.c`:
+  - E_NOTIMPL stubs: BeginBufferedPaint, BufferedPaintInit, EndBufferedPaint,
+    OpenThemeDataEx, DrawThemeBackgroundEx, EnableTheming, GetThemeTextExtent, ThemeInitApiHook.
+  - Real behavior: CloseThemeData, DrawThemeBackground (magenta FillRect),
+    DrawThemeText, EnableThemeDialogTexture, GetCurrentThemeName (copy "KernelEx"
+    into wide buffers), GetThemeBackgroundContentRect, GetThemeColor (white),
+    GetThemeFont (EnumFontsA), GetThemePartSize (1x1), GetThemeTextMetrics.
+  - Removed the corresponding duplicate `UNIMPL_FUNC` lines from `uxtheme.c`.
+  - `auxiliary/uxtheme/uxtheme.def` rewritten with exact 2020 ordinals/aliases;
+    makefiles include `delta2020.o/obj`.
+- `metric.c` already contains the GetThemeSys* implementations matching the 2020 binary.
+
+Build validation not performed (VC6/Win98 DDK/NSIS toolchain unavailable).

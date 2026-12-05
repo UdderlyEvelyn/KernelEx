@@ -1,6 +1,6 @@
 # Makefile for Microsoft Visual C++ Compiler (MSVC)
 
-OBJ = kord.lib uxtheme.obj metric.obj
+OBJ = delta2020.obj kord.lib uxtheme.obj metric.obj
 RES = 
 DEF = /DEF:uxtheme.def
 BIN = ..\..\output-i386\Release\uxtheme.dll
