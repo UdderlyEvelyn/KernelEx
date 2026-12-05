@@ -183,3 +183,12 @@ and `uxtheme.dll` using headless Ghidra `ExportDecomp` + normalized function mat
 - `metric.c` already contains the GetThemeSys* implementations matching the 2020 binary.
 
 Build validation not performed (VC6/Win98 DDK/NSIS toolchain unavailable).
+
+## KernelEx.dll / ApiHook.dll 26pre2 function diff
+
+- `ApiHook.dll`: Ghidra headless decompilation found **24/24 functions exact normalized matches** between 2019.24 and 26pre2. No source port needed.
+- `KernelEx.dll`: 345 (2019.24) vs 376 (26pre2) functions; massive address shifts from inserted code, so naive body matching is unreliable. Named-function comparison confirms the already-ported items (`kexGetKEXVersion` new code, resolver missing-API strings/stub) and that `kexInit`/`kexUninit` remain refcounted init/uninit. Additional internal refactors (ApiConfigurationManager/SettingsDB/PE-manipulation helpers) are address-shifted and cannot be safely reconstructed without manual Ghidra version tracking; no speculative source changes made.
+- `KexCOM.dll` and `VKrnlEx.vxd`: recovered binaries are byte-identical between 2019.24 and 2020 packages, and 26pre2 packages do not include new versions; no binary delta to port.
+- `Kstub825`: binary-only; no public source. Ordinal-stub behavior documented, not ported.
+
+Port stage conclusion: source tree now includes the verified, source-derivable Kex22/26pre2 and 2020 aux changes with provenance; remaining gaps require manual binary-diff work or unavailable source.
