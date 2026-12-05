@@ -1,0 +1,3 @@
+LIBRARY Kstub825.dll
+EXPORTS
+	get_api_table

@@ -65,3 +65,11 @@ sheet/sheet.rc,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decomp
 sheet/sheet.cpp,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,set/reposition second version control
 apilibs/CORE.INI,patched (speculative),26pre2 Kstub825.dll/Kstub825.ini in thread attachments,attachment inspection,manual edit,Kstub825 in BASE contents
 docs/speculative-ports.md,added,this session,manual synthesis,documented confidence and risk
+auxiliary/kstub825/kstub825.cpp,added (clean-room),Kstub825.dll decompilation + Kstub825.ini format + kexcoresdk.h,Ghidra headless decompilation,manual source synthesis,clean-room subset; no original source
+auxiliary/kstub825/kstub825.def,added,Kstub825.dll export table,objdump,manual edit,exports get_api_table
+auxiliary/kstub825/makefile,added,Kstub825 clean-room port,manual,manual synthesis,MinGW build file
+auxiliary/kstub825/makefile.msv,added,Kstub825 clean-room port,manual,manual synthesis,MSVC build file
+auxiliary/kstub825/Kstub825.ini,added,updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z,direct copy,reference config
+updates/jumper/Kstub825.dll,added,updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z,extracted copy,original binary for audit
+docs/version-tracking.md,added,Ghidra VT session Kex22Session,Ghidra headless,manual synthesis,VT method/results/limits
+docs/kstub825.md,added,Kstub825 binary + INI + Ghidra decompilation,manual,manual synthesis,clean-room scope and limits
