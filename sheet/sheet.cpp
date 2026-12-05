@@ -476,8 +476,12 @@ void KexShlExt::OnInitDialog(HWND hwnd, ModuleSetting* ms)
 		//set KernelEx version
 		unsigned long ver = KexLinkage::instance.m_kexGetKEXVersion();
 		char ver_s[32];
-		snprintf(ver_s, sizeof(ver_s), "KernelEx Core v%d.%d.%d %s", ver>>24,
-				(ver>>16) & 0xff, ver & 0xffff, caps & KCC_DEBUG ? "DEBUG" : "");
+		/* Kex22 26pre2: kexGetKEXVersion uses 0xMMmmPPpp.
+		 * Display major.minor.patch (matching 26pre2 sheet resource
+		 * "KernelEx Core v%u.%u.%u" and FileVersion 4.22.26.1). */
+		snprintf(ver_s, sizeof(ver_s), "KernelEx Core v%d.%d.%d%s", ver>>24,
+				(ver>>16) & 0xff, (ver>>8) & 0xff,
+				caps & KCC_DEBUG ? " DEBUG" : "");
 		SendMessage(GetDlgItem(hwnd, IDC_KEXVER), WM_SETTEXT, 0, (LPARAM) ver_s);
 	}
 

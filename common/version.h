@@ -23,9 +23,9 @@
 #ifndef __VERSION_H
 #define __VERSION_H
 
-#define KEXVERSION           4,5,2015,5
-#define KEXVERSION_STR      "4.5.2015.5"
-#define KEXVERSION_CODE     0x040507DF
+#define KEXVERSION           4,22,26,2
+#define KEXVERSION_STR      "4.22.26.2"
+#define KEXVERSION_CODE     0x04161A02
 
 #define PRIVATEBUILD_STR    "jumper"
 //#define PRIVATEBUILD_STR    "Drugwash"

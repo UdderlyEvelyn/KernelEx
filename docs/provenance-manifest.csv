@@ -47,3 +47,6 @@ apilibs/kexbases/other/_other_apilist.c,added,updates/jumper/4.5.2019.24/_other_
 apilibs/kexbases/other/_other_apilist.h,added,updates/jumper/4.5.2019.24/_other_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
 apilibs/kexbases/other/_other_stubs.c,added,updates/jumper/4.5.2019.24/_other_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\other
 apilibs/**/_*_apilist.c (29 files),overlay,updates/jumper/4.5.2019.24/_apilist.24c.7z (extracted),MSFN topic 173233 page 45 "Updated api lists and source code inside. Kexbase.24c.7z" (jumper),extract+copy with case-insensitive dir mapping,authoritative source-release overlay; applied over metaxor/hatarch-compatible tree
+common/version.h,patched,26pre2 KernelEx.dll disassembly (kexGetKEXVersion=0x04161A02)+sheet.dll resources,Ghidra headless decompilation,manual edit,KEX22 version metadata
+sheet/sheet.cpp,patched,26pre2 sheet.dll decompilation/resource strings,Ghidra headless decompilation,manual edit,version display major.minor.patch for 0xMMmmPPpp
+sheet/sheet.rc,patched,26pre2 sheet.dll VS_VERSION_INFO strings,strings -el,manual edit,Kex22 version metadata and URLs

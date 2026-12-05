@@ -1,6 +1,7 @@
 //Microsoft Developer Studio generated resource script.
 //
 #include "resource.h"
+#include "..\common\version.h"
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
@@ -54,8 +55,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,0,0,7
- PRODUCTVERSION 1,0,0,7
+ FILEVERSION KEXVERSION
+ PRODUCTVERSION KEXVERSION
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -70,18 +71,18 @@ BEGIN
     BEGIN
         BLOCK "000004b0"
         BEGIN
-            VALUE "Comments", "\0"
-            VALUE "CompanyName", "Xeno86\0"
+            VALUE "Comments", "Kex22: \0"
+            VALUE "CompanyName", "KernelEx Project\0"
             VALUE "FileDescription", "KernelEx Properties Tab\0"
-            VALUE "FileVersion", "1, 0, 0, 7\0"
+            VALUE "FileVersion", KEXVERSION_STR "\0"
             VALUE "InternalName", "sheet\0"
-            VALUE "LegalCopyright", "Copyright © 2009-2011, Xeno86\0"
+            VALUE "LegalCopyright", " Xeno86 2011, jumper 2019\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "sheet.dll\0"
-            VALUE "PrivateBuild", "\0"
-            VALUE "ProductName", "KernelEx\0"
-            VALUE "ProductVersion", "1, 0, 0, 7\0"
-            VALUE "SpecialBuild", "\0"
+            VALUE "PrivateBuild", "by jumper\0"
+            VALUE "ProductName", "Kex22: KernelEx 2022\0"
+            VALUE "ProductVersion", KEXVERSION_STR "\0"
+            VALUE "URL", "msfn.org/board/topic/173233-kex22\0"
         END
     END
     BLOCK "VarFileInfo"

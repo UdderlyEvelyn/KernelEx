@@ -123,3 +123,26 @@ Disassembly anchors (26pre2 imagebase 0xbfa00000, objdump pei-i386):
 ### Kstub825 ordinal-stub support (26pre2) - no kstubs source
 
 `Kex22_26pre2.7z` ships `Kstub825.dll` + `Kstub825.ini`. Per readme/Kstub825.ini: "Kstub825 now supports ordinal stub definitions" (e.g. `0123=f1e ;(ordinal 123)`; ordinals need leading zeroes; same-length per section); limits: 30KB / 1200 API definitions, 100 DLL sections; Kstub824 added renamed-dll support. No public kstubs source; binary preserved. Not reintegrated. (sheet.dll / VKrnlEx.vxd / KexCOM.dll source IS in tree.)
+
+## Ghidra headless function-level diff (sheet.dll)
+
+Tooling: Ghidra 12.2 headless `analyzeHeadless` + custom Java `ExportDecomp` script; normalized function bodies (addresses/FUN_/DAT_ names masked) compared with Python difflib.
+
+Compared:
+- `updates/jumper/4.5.2019.24/sheet.dll` (85 functions)
+- `updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z` -> `sheet.dll` (84 functions)
+- 78 functions were exact normalized matches; 7 changed/new.
+
+Changed functions:
+- `FUN_100012ad` (~0.87 similarity): config enumeration limit 999 -> 0x10000; removed dot-prefixed config-name special case; refactored noshow handling. Our `sheet/KexLinkage.cpp` already has the 65536 limit and no dot-name hack (from earlier source overlays), so no source change needed.
+- `FUN_100027bb` (~0.93): UI control/resource changes; new listbox `0x3f3`, four extra `CB_ADDSTRING`/`SendMessageA(0x143)` entries, version control moved `0x3f4 -> 0x3f5`, one extra tooltip string (LoadString ID offset 8 -> 9, loop 1..7 -> 1..8). Source generation differs from this 4.5.x binary (different IDC_* map), so UI resource layout not ported.
+- Other unmatched functions (~0.995) differ only in shifted resource addresses / string IDs.
+
+Resource strings from 26pre2 `sheet.dll`:
+- `FileVersion 4.22.26.1`, `ProductVersion 4.22.26`, `ProductName "Kex22: KernelEx 2022"`, `URL msfn.org/board/topic/173233-kex22`, `Comments "Kex22: "`.
+- Both 2019.24 and 26pre2 contain format string `KernelEx Core v%u.%u.%u` (3-part display).
+
+Ported from these findings:
+- `common/version.h`: KEXVERSION `4,22,26,2`, KEXVERSION_STR `4.22.26.2`, KEXVERSION_CODE `0x04161A02` (from 26pre2 `kexGetKEXVersion` disassembly).
+- `sheet/sheet.cpp`: display `major.minor.patch` from `0xMMmmPPpp` version code (was `ver & 0xffff`, giving 6658 for 26pre2).
+- `sheet/sheet.rc`: version metadata aligned to Kex22 26pre2 (KEXVERSION macros, product/company/private build/URL). `common/kexversion.h` remains the historical jumper 2019 reference and is not used by the build.
