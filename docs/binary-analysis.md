@@ -111,3 +111,15 @@ Disassembly anchors (26pre2 imagebase 0xbfa00000, objdump pei-i386):
 - Source already contains `kexInit`/`kexUninit`/`kexDbgDump*` symbols (core/main.cpp, core/debugproto.h) but implementation shape differs from 26pre2 binary.
 - `core/resolver.cpp` currently logs unresolved exports only (`DBGPRINTF` for ordinal/name unresolved export) and returns NULL for static misses; it does not contain the 26pre2 missing-function-called stub/ExitProcess(0x78) path. This is the primary resolver reintegration target.
 - Kstub825 ordinal-stub support and sheet version-format changes are not yet ported (binaries preserved in attachments).
+
+### Reintegration applied (continued)
+
+- `core/resolver.cpp`: missing static unresolved exports (ordinal + name) now return callable `KernelExMissingApiStub`; stub calls `ExitProcess(0x78)`; guarded by `KEX_MISSING_API_STUB_ENABLED` (default on) / `KEX_DISABLE_MISSING_API_STUB`. Commit after provenance anchor.
+
+### sheet.dll version-format (26pre2) - not source-ported
+
+26pre2 `sheet.dll` changed version-format display ("new version format with Sheet.dll updated to correctly display old and new formats"). Our `sheet/sheet.cpp` formats `kexGetKEXVersion()` as `v%d.%d.%d` (major.minor.build16); 26pre2 `kexGetKEXVersion` returns `0x04161A02`. 26pre2 `sheet.dll` binary preserved; no 26pre2 sheet source recovered, so formatting not re-derived/ported yet. (Our `kexGetKEXVersion`/`kexversion.h` still return 4.5.x-style codes.)
+
+### Kstub825 ordinal-stub support (26pre2) - not source-ported
+
+`Kex22_26pre2.7z` ships `Kstub825.dll` + `Kstub825.ini`. Per readme/Kstub825.ini: "Kstub825 now supports ordinal stub definitions" (e.g. `0123=f1e ;(ordinal 123)`; ordinals need leading zeroes; same-length per section); limits: 30KB / 1200 API definitions, 100 DLL sections; Kstub824 added renamed-dll support. No kstubs source in this tree; binary preserved. Not reintegrated.
