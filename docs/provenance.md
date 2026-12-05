@@ -51,12 +51,12 @@ This document tracks provenance for changes in this working tree that were deriv
 | `updates/jumper/4.5.2019.24/KernelEx.dll` | PE DLL, 41 exports matching metaxor core API names (kexGetKEXVersion, IsBadReadPtr, etc.); strings match KernelEx core internals. | Preserved; no source diff reconstructed (requires full disassembly/decompilation). |
 | `updates/jumper/4.5.2019.24/kexbasen.dll` | PE DLL; same export names as metaxor (`IsBadReadPtr`, `IsBadWritePtr`, `IsBadCodePtr`, `kexGetVersion`, `kexGetKEXVersion`, ordinal `_CommonUnimpStub@0`). | Preserved; partial source updates applied from included apilist/stubs only. |
 | `updates/jumper/4.5.2019.24/kexbases.dll` | PE DLL. | Preserved; partial source updates applied from included apilist/stubs only. |
-| `updates/jumper/4.5.2019.24/KEXCOM.DLL` | PE DLL. | Preserved; no source port. |
-| `updates/jumper/4.5.2019.24/sheet.dll` | PE DLL. | Preserved; no source port. |
-| `updates/jumper/4.5.2019.24/ApiHook.dll` | PE DLL. | Preserved; no source port. |
+| `updates/jumper/4.5.2019.24/KEXCOM.DLL` | PE DLL. | Preserved; source exists in `kexCOM/`; not binary-diff ported. |
+| `updates/jumper/4.5.2019.24/sheet.dll` | PE DLL. | Preserved; source exists in `sheet/`; not binary-diff ported. |
+| `updates/jumper/4.5.2019.24/ApiHook.dll` | PE DLL. | Preserved; source exists in `ApiHook/`; not binary-diff ported. |
 | `updates/jumper/4.5.2019.24/VKrnlEx.vxd` | LE/VxD binary. | Preserved; metaxor has vxd source but no binary-vs-source diff proof applied. |
-| `updates/jumper/2020-05-15/psapi.dll` | PE DLL (auxiliary). | Preserved; not in metaxor source tree. |
-| `updates/jumper/2020-05-15/uxtheme.dll` | PE DLL (auxiliary). | Preserved; not in metaxor source tree. |
+| `updates/jumper/2020-05-15/psapi.dll` | PE DLL (auxiliary). | Preserved; source exists in `auxiliary/psapi/`; not binary-diff ported. |
+| `updates/jumper/2020-05-15/uxtheme.dll` | PE DLL (auxiliary). | Preserved; source exists in `auxiliary/uxtheme/`; not binary-diff ported. |
 
 ## Verification Notes
 

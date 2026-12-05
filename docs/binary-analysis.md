@@ -73,7 +73,7 @@ The following were preserved but not reconstructed as source changes in this pas
 - `KernelEx.dll` core behavior differences beyond version metadata/exports (needs disassembly/decompilation against metaxor `core/`).
 - `KEXCOM.dll`, `sheet.dll`, `ApiHook.dll` internal fixes.
 - `VKrnlEx.vxd` (source exists in `vxd/`, but binary-vs-source delta not yet mapped).
-- `psapi.dll`, `uxtheme.dll` auxiliary DLL updates (no matching source in this tree).
+- `psapi.dll`, `uxtheme.dll` auxiliary DLL updates (source in `auxiliary/psapi`, `auxiliary/uxtheme`; not binary-diff ported).
 - 2019 package source snippets not mapped to metaxor layout: `_other_apilist.c/h`, `_other_stubs.c`, parts of `Debug.c` integration points.
 
 ## Recommended Next Binary-Derivation Steps
@@ -116,10 +116,10 @@ Disassembly anchors (26pre2 imagebase 0xbfa00000, objdump pei-i386):
 
 - `core/resolver.cpp`: missing static unresolved exports (ordinal + name) now return callable `KernelExMissingApiStub`; stub calls `ExitProcess(0x78)`; guarded by `KEX_MISSING_API_STUB_ENABLED` (default on) / `KEX_DISABLE_MISSING_API_STUB`. Commit after provenance anchor.
 
-### sheet.dll version-format (26pre2) - not source-ported
+### sheet.dll version-format (26pre2)
 
-26pre2 `sheet.dll` changed version-format display ("new version format with Sheet.dll updated to correctly display old and new formats"). Our `sheet/sheet.cpp` formats `kexGetKEXVersion()` as `v%d.%d.%d` (major.minor.build16); 26pre2 `kexGetKEXVersion` returns `0x04161A02`. 26pre2 `sheet.dll` binary preserved; no 26pre2 sheet source recovered, so formatting not re-derived/ported yet. (Our `kexGetKEXVersion`/`kexversion.h` still return 4.5.x-style codes.)
+26pre2 `sheet.dll` changed version-format display ("new version format with Sheet.dll updated to correctly display old and new formats"). Our `sheet/sheet.cpp` formats `kexGetKEXVersion()` as `v%d.%d.%d` (major.minor.build16); 26pre2 `kexGetKEXVersion` returns `0x04161A02`. 26pre2 `sheet.dll` binary preserved; `sheet/sheet.cpp` source exists in tree; formatting not yet fully re-derived/ported. (Our `kexGetKEXVersion`/`kexversion.h` still return 4.5.x-style codes.)
 
-### Kstub825 ordinal-stub support (26pre2) - not source-ported
+### Kstub825 ordinal-stub support (26pre2) - no kstubs source
 
-`Kex22_26pre2.7z` ships `Kstub825.dll` + `Kstub825.ini`. Per readme/Kstub825.ini: "Kstub825 now supports ordinal stub definitions" (e.g. `0123=f1e ;(ordinal 123)`; ordinals need leading zeroes; same-length per section); limits: 30KB / 1200 API definitions, 100 DLL sections; Kstub824 added renamed-dll support. No kstubs source in this tree; binary preserved. Not reintegrated.
+`Kex22_26pre2.7z` ships `Kstub825.dll` + `Kstub825.ini`. Per readme/Kstub825.ini: "Kstub825 now supports ordinal stub definitions" (e.g. `0123=f1e ;(ordinal 123)`; ordinals need leading zeroes; same-length per section); limits: 30KB / 1200 API definitions, 100 DLL sections; Kstub824 added renamed-dll support. No public kstubs source; binary preserved. Not reintegrated. (sheet.dll / VKrnlEx.vxd / KexCOM.dll source IS in tree.)
