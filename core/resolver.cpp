@@ -482,6 +482,20 @@ inline PROC decode_address(DWORD p, IMAGE_NT_HEADERS* target_NThdr, MODREF* call
 	return (PROC) p;
 }
 
+/* Kex22 26pre2 reintegration (binary-derived):
+ * When a static (load-time) import cannot be resolved, return a callable stub
+ * instead of NULL so module loading can be "skipped"/deferred. If called,
+ * report missing function and exit process (matches 26pre2 ExitProcess(0x78)
+ * behavior in lieu of ExitThread app-hang; see docs/binary-analysis.md). */
+#ifndef KEX_DISABLE_MISSING_API_STUB
+#define KEX_MISSING_API_STUB_ENABLED 1
+static void __stdcall KernelExMissingApiStub(void)
+{
+	DBGPRINTF(("KernelEx: missing API called; exiting process\n"));
+	ExitProcess(0x78);
+}
+#endif
+
 /** Performs function resolve by ordinal number.
  * @param target Target module, module from which we want function.
  * @param caller Calling module, module which wants function.
@@ -531,13 +545,14 @@ PROC WINAPI ExportFromOrdinal(IMTE_KEX* target, MODREF* caller, BOOL is_static, 
 
 	if (!ret && is_static)
 	{
-		/* Kex22 26pre2 (binary delta) adds missing-API skip/stub reporting:
-		 *   "%s is linked to missing export %s : %s" / "%s has called missing function %s : %s"
-		 * and exits via ExitProcess(0x78) on called missing stub (see docs/binary-analysis.md).
-		 * TODO: port full 26pre2 resolver stub behavior once source is recovered/reconstructed. */
+		/* Kex22 26pre2 (binary delta): missing static export ->
+		 * report and return callable stub; called stub exits process. */
 		DBGPRINTF(("%s: unresolved export %s:%d\n", 
 				((*ppmteModTable)[caller->mteIndex])->pszModName,
 				target->pszModName, ordinal));
+#ifdef KEX_MISSING_API_STUB_ENABLED
+		return (PROC)&KernelExMissingApiStub;
+#endif
 	}
 
 	return ret;
@@ -593,9 +608,14 @@ PROC WINAPI ExportFromName(IMTE_KEX* target, MODREF* caller, BOOL is_static, WOR
 
 	if (!ret && is_static)
 	{
+		/* Kex22 26pre2 (binary delta): missing static export by name ->
+		 * report and return callable stub; called stub exits process. */
 		DBGPRINTF(("%s: unresolved export %s:%s\n", 
 				((*ppmteModTable)[caller->mteIndex])->pszModName,
 				target->pszModName, name));
+#ifdef KEX_MISSING_API_STUB_ENABLED
+		return (PROC)&KernelExMissingApiStub;
+#endif
 	}
 
 	return ret;
