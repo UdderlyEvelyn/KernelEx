@@ -59,3 +59,9 @@ auxiliary/uxtheme/uxtheme.c,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra
 auxiliary/uxtheme/uxtheme.def,rewritten,updates/jumper/2020-05-15/uxtheme.dll export table,objdump export parsing,manual edit,exact ordinals and aliases
 auxiliary/uxtheme/makefile,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,add delta2020.o
 auxiliary/uxtheme/makefile.msv,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,add delta2020.obj
+core/resolver.cpp,patched (speculative),26pre2 KernelEx.dll strings + disassembly,objdump/Ghidra,manual edit,missing-API message argument association reconstructed
+sheet/resource.h,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,added IDC_KEXVER2 1013
+sheet/sheet.rc,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,added second version static control
+sheet/sheet.cpp,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,set/reposition second version control
+apilibs/CORE.INI,patched (speculative),26pre2 Kstub825.dll/Kstub825.ini in thread attachments,attachment inspection,manual edit,Kstub825 in BASE contents
+docs/speculative-ports.md,added,this session,manual synthesis,documented confidence and risk

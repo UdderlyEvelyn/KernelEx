@@ -486,12 +486,27 @@ inline PROC decode_address(DWORD p, IMAGE_NT_HEADERS* target_NThdr, MODREF* call
  * When a static (load-time) import cannot be resolved, return a callable stub
  * instead of NULL so module loading can be "skipped"/deferred. If called,
  * report missing function and exit process (matches 26pre2 ExitProcess(0x78)
- * behavior in lieu of ExitThread app-hang; see docs/binary-analysis.md). */
+ * behavior in lieu of ExitThread app-hang; see docs/binary-analysis.md).
+ * SPECULATIVE: the 26pre2 strings "%s has called missing function %s : %s"
+ * and "%s is linked to missing export %s : %s" are present in the binary,
+ * but the exact association of names is reconstructed, not decompiled source. */
 #ifndef KEX_DISABLE_MISSING_API_STUB
 #define KEX_MISSING_API_STUB_ENABLED 1
+static char kex_missing_caller[64] = "";
+static char kex_missing_module[64] = "";
+static char kex_missing_api[64] = "";
+
+static void kex_record_missing_api(const char* caller, const char* module, const char* api)
+{
+	lstrcpynA(kex_missing_caller, caller ? caller : "", sizeof(kex_missing_caller));
+	lstrcpynA(kex_missing_module, module ? module : "", sizeof(kex_missing_module));
+	lstrcpynA(kex_missing_api, api ? api : "", sizeof(kex_missing_api));
+}
+
 static void __stdcall KernelExMissingApiStub(void)
 {
-	DBGPRINTF(("KernelEx: missing API called; exiting process\n"));
+	DBGPRINTF(("%s has called missing function %s : %s\n",
+			kex_missing_caller, kex_missing_module, kex_missing_api));
 	ExitProcess(0x78);
 }
 #endif
@@ -547,10 +562,16 @@ PROC WINAPI ExportFromOrdinal(IMTE_KEX* target, MODREF* caller, BOOL is_static, 
 	{
 		/* Kex22 26pre2 (binary delta): missing static export ->
 		 * report and return callable stub; called stub exits process. */
+		const char* caller_name = ((*ppmteModTable)[caller->mteIndex])->pszModName;
+		char ordinal_str[16];
+		wsprintfA(ordinal_str, "%u", ordinal);
 		DBGPRINTF(("%s: unresolved export %s:%d\n", 
-				((*ppmteModTable)[caller->mteIndex])->pszModName,
-				target->pszModName, ordinal));
+				caller_name, target->pszModName, ordinal));
+		/* SPECULATIVE: 26pre2 binary string, association reconstructed. */
+		DBGPRINTF(("%s is linked to missing export %s : %s\n",
+				caller_name, target->pszModName, ordinal_str));
 #ifdef KEX_MISSING_API_STUB_ENABLED
+		kex_record_missing_api(caller_name, target->pszModName, ordinal_str);
 		return (PROC)&KernelExMissingApiStub;
 #endif
 	}
@@ -609,11 +630,18 @@ PROC WINAPI ExportFromName(IMTE_KEX* target, MODREF* caller, BOOL is_static, WOR
 	if (!ret && is_static)
 	{
 		/* Kex22 26pre2 (binary delta): missing static export by name ->
-		 * report and return callable stub; called stub exits process. */
+		 * report and return callable stub; called stub exits process.
+		 * SPECULATIVE: 26pre2 adds hint:%d to the unresolved-export string. */
+		const char* caller_name = ((*ppmteModTable)[caller->mteIndex])->pszModName;
 		DBGPRINTF(("%s: unresolved export %s:%s\n", 
-				((*ppmteModTable)[caller->mteIndex])->pszModName,
-				target->pszModName, name));
+				caller_name, target->pszModName, name));
+		DBGPRINTF(("%s: unresolved export %s:%s hint:%d\n",
+				caller_name, target->pszModName, name, hint));
+		/* SPECULATIVE: 26pre2 binary string, association reconstructed. */
+		DBGPRINTF(("%s is linked to missing export %s : %s\n",
+				caller_name, target->pszModName, name));
 #ifdef KEX_MISSING_API_STUB_ENABLED
+		kex_record_missing_api(caller_name, target->pszModName, name);
 		return (PROC)&KernelExMissingApiStub;
 #endif
 	}

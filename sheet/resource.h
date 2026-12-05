@@ -26,6 +26,7 @@
 #define IDC_CHECK1                      1011
 #define IDC_OVERRIDE                    1011
 #define IDC_DEFAULT                     1012
+#define IDC_KEXVER2                     1013 // SPECULATIVE: Kex22 26pre2 extra version control (0x3f5)
 
 // Next default values for new objects
 // 

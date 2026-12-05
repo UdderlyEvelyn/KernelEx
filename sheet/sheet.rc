@@ -127,6 +127,7 @@ BEGIN
     COMBOBOX        IDC_SYSTEM,15,84,157,60,CBS_DROPDOWNLIST | WS_DISABLED | 
                     WS_VSCROLL | WS_TABSTOP
     LTEXT           "kexver here",IDC_KEXVER,7,175,71,9,WS_DISABLED
+    LTEXT           "kexver2 here",IDC_KEXVER2,100,175,125,9,WS_DISABLED // SPECULATIVE: 26pre2 second version control
     LTEXT           "Try changing compatibility options if you have problems\nrunning the program.",
                     IDC_TCOMPAT,7,7,218,22
     CONTROL         "",IDC_HORIZ1,"Static",SS_BLACKFRAME | SS_SUNKEN,7,174,

@@ -351,7 +351,10 @@ BOOL CALLBACK KexShlExt::DlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 			//reposition horizontal spacer and version text
 			MoveWindow(GetDlgItem(hwnd, IDC_HORIZ1), p.x, h - 14 - p.x, w -  2 * p.x, 1, TRUE);
-			MoveWindow(GetDlgItem(hwnd, IDC_KEXVER), p.x, h - 12 - p.x, w - 2 * p.x, 12, TRUE);
+			// SPECULATIVE: 26pre2 added a second version control (0x3f5).
+			MoveWindow(GetDlgItem(hwnd, IDC_KEXVER), p.x, h - 12 - p.x, (w - 2 * p.x) / 2, 12, TRUE);
+			MoveWindow(GetDlgItem(hwnd, IDC_KEXVER2), p.x + (w - 2 * p.x) / 2,
+				h - 12 - p.x, (w - 2 * p.x) / 2, 12, TRUE);
 			GetWindowRect(GetDlgItem(hwnd, IDC_TCOMPAT), &r);
 			MoveWindow(GetDlgItem(hwnd, IDC_TCOMPAT), p.x, p.x, w - 2 * p.x, r.bottom - r.top, TRUE);
 		}
@@ -483,6 +486,8 @@ void KexShlExt::OnInitDialog(HWND hwnd, ModuleSetting* ms)
 				(ver>>16) & 0xff, (ver>>8) & 0xff,
 				caps & KCC_DEBUG ? " DEBUG" : "");
 		SendMessage(GetDlgItem(hwnd, IDC_KEXVER), WM_SETTEXT, 0, (LPARAM) ver_s);
+		// SPECULATIVE: 26pre2 moved/added a second version text control.
+		SendMessage(GetDlgItem(hwnd, IDC_KEXVER2), WM_SETTEXT, 0, (LPARAM) ver_s);
 	}
 
 	ShowWindow(GetDlgItem(hwnd, IDC_HOOK), caps & KCC_APIHOOK ? SW_SHOW : SW_HIDE);
