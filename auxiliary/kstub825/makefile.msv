@@ -9,7 +9,7 @@ CXXFLAGS = /W3 /O2 /Oi /FD
 
 all : $(BIN)
 
-$(BIN) : kstub825.obj $(RES) $(DEF)
+$(BIN) : kstub825.obj $(RES) kstub825.def
 	link /nologo $(LDFLAGS) $(DEF) /OUT:$(BIN) $(LIBS) kstub825.obj $(RES)
 
 .cpp.obj :

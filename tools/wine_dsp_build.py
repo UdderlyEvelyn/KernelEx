@@ -229,6 +229,13 @@ def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
                    win_path(proj / ".." / "common" / "k32ord.def") + " /OUT:" +
                    win_path(k32_lib) + " " + win_path(k32_obj))
         bat.append("if errorlevel 1 exit /b 1")
+    if dsp.name.lower() == "sdbcreate.dsp":
+        # The Sdb API import library is generated from the project's own .def;
+        # the staged SDK/DDK does not ship one.
+        bat.append(VC + r"\LIB.EXE /NOLOGO /MACHINE:IX86 /DEF:" +
+                   win_path(proj / "sdbapi_stdcall.def") + " /OUT:" +
+                   win_path(out_path.parent / "sdbapi.lib"))
+        bat.append("if errorlevel 1 exit /b 1")
     for src, cmd in cmds:
         if src.endswith(".rc"):
             bat.append("set INCLUDE=" + ";".join(rc_incs))

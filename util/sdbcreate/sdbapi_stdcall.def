@@ -1,0 +1,20 @@
+LIBRARY     APPHELP.DLL
+
+; VC6 LIB.EXE needs decorated stdcall names to build an import library that
+; satisfies __declspec(dllimport) declarations in sdbapi.h. The undecorated
+; sdbapi.def is retained as the original export description.
+EXPORTS
+	SdbCreateDatabase@8
+	SdbCloseDatabase@4
+	SdbCloseDatabaseWrite@4
+	SdbDeclareIndex@24
+	SdbCommitIndexes@4
+	SdbStartIndexing@8
+	SdbStopIndexing@8
+	SdbBeginWriteListTag@8
+	SdbEndWriteListTag@8
+	SdbWriteBinaryTag@16
+	SdbWriteBinaryTagFromFile@12
+	SdbWriteStringTag@12
+	SdbWriteDWORDTag@12
+	SdbGUIDFromString@8

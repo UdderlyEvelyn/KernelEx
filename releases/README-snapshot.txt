@@ -26,11 +26,14 @@ Source-built in this reconstruction (VC6 SP6 under Wine, February 2003 PSDK):
 - KernelEx.dll, VKrnlEx.vxd (VxD built with the Win98 DDK separately).
 - kexbasen.dll, kexbases.dll, KexCOM.dll, sheet.dll, Verify.exe,
   kexcontrol.exe, Kstub825.dll.
-- prep.exe (build tool, not installed).
+- Auxiliary DLLs: MSIMG32.DLL, PDH.DLL, PSAPI.DLL, USERENV.DLL,
+  UXTHEME.DLL, WTSAPI32.DLL (built with tools/build_aux.py).
+- Developer tools (not installed): prep.exe, sdbcreate.exe.
+  The sdbdb/ directory contains the inputs used by sdbcreate to emit
+  KernelEx.sdb; sdbcreate requires Windows NT 6.0+ to run.
 
 Recovered binary artifacts (not rebuilt from this source tree):
 - ApiHook.dll, ApiLog.exe - from the 4.5.2019.24 package.
-- psapi.dll, uxtheme.dll - from the 2020-05-15 jumper auxiliary update.
 - CORE.INI - from the current source tree, with the speculative Kstub825 entry.
 - Kstub825.ini - from Kex22_26pre2.7z.
 
@@ -44,8 +47,9 @@ Known limitations
   before the snapshot is treated as a faithful Kex22 rebuild.
 - util/sdbcreate/sdbcreate is blocked by the missing Application Compatibility
   Sdb API; its binary is not included.
-- auxiliary/auxiliary.dsp is an External Target and was not built; its DLLs are
-  still recovered binaries.
+- auxiliary/auxiliary.dsp is an External Target (a Visual Studio container with
+  no compile/link rules), so it is skipped by the DSP harness; the individual
+  DLLs were built from their makefile.msv files via tools/build_aux.py.
 - The speculative resolver logging and Kstub825 CORE.INI change are unvalidated.
 - No runtime testing in Windows 98/ME was performed.
 

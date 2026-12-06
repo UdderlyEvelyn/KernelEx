@@ -200,13 +200,24 @@ Current `tools/wine_dsp_build.py` results from a clean tree:
 - OK: `kexcrt.lib`, `prep.exe`, `core/Release/KernelEx.dll`,
   `apilibs/kexbasen/kexbasen.dll`, `apilibs/kexbases/kexbases.dll`,
   `kexCOM.dll`, `kexcontrol.exe`, `sheet.dll`, `verify.exe`.
-- OK (manual makefile): `auxiliary/kstub825/Kstub825.dll`.
-- SKIP: `auxiliary/auxiliary.dsp` is an External Target with no compile/link
-  rules; its DLLs are still recovered binaries.
-- BLOCKED: `util/sdbcreate/sdbcreate.dsp` needs the Application Compatibility
-  Sdb API (`SdbCreateDatabase`, `SdbWrite*Tag`, etc.), not present in the staged
-  SDK/DDK.
+- OK: `util/sdbcreate/sdbcreate.exe`. The SDK/DDK does not ship an Sdb API
+  import library, but the project already supplies `sdbapi.h` and `sdbapi.def`;
+  `sdbapi_stdcall.def` adds the decorated stdcall names needed by VC6's
+  `LIB.EXE`, and the harness generates `sdbapi.lib` before linking.
+- OK (`tools/build_aux.py`, via each directory's `makefile.msv`): `msimg32.dll`,
+  `pdh.dll`, `psapi.dll`, `userenv.dll`, `uxtheme.dll`, `winsta.dll`,
+  `wtsapi32.dll`, `Kstub825.dll`.
+- SKIP: `auxiliary/auxiliary.dsp` is an **External Target**. It is only a
+  Visual Studio container whose custom build command is
+  `nmake /f makefile.msv ide`; there are no compile/link rules for the harness
+  to parse. It is not a missing-source problem — build the per-DLL makefiles
+  with `tools/build_aux.py` instead.
 - `VKrnlEx.vxd` remains a DDK/VM build (previously built separately).
+
+`sdbcreate.exe` is a developer utility, not part of the runtime snapshot: it
+reads `util/sdbcreate/sdbdb/kexsdb.ini` plus the `.mst` transforms and emits
+`KernelEx.sdb`. Its own readme says it requires Windows NT 6.0 or newer, so it
+can only be run on Vista/7+, not Windows 98/ME.
 
 Sources missing from the recovered Kex22 partial drops were reconstructed from
 the generated apilists, the released KEXBASEN/KEXBASES map files, and jumper's
