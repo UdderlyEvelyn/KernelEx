@@ -21,6 +21,7 @@
  */
 
 #include "common.h"
+#include "_other_apilist.h"
 
 #define ERROR_NS              50L
 #define ERROR_NI             120L
@@ -146,6 +147,7 @@
  rs_UNIMPL_FUNC(Rpcrt4_I_RpcGetBufferWithObject, STATUS_NI, 2);
 
  rs_UNIMPL_FUNC(Rpcrt4_NdrAsyncClientCall, STATUS_NI, 1);
+ rs_UNIMPL_FUNC(Rpcrt4_NdrAsyncServerCall, STATUS_NI, 2);
  rs_UNIMPL_FUNC(Rpcrt4_NdrDcomAsyncClientCall, STATUS_NI, 1);
  rs_UNIMPL_FUNC(Rpcrt4_NdrGetUserMarshalInfo, STATUS_NI, 3);
  rs_UNIMPL_FUNC(Rpcrt4_NdrMesTypeAlignSize2, STATUS_NI, 5);
@@ -213,3 +215,11 @@
  se_UNIMPL_FUNC(Winspool_IsValidDevmodeW,               2, ERROR_NI);
  rs_UNIMPL_FUNC(Winspool_SetPrinterDataExAW,  ERROR_NI, 6);
  se_UNIMPL_FUNC(Winspool_XcvDataW,                      8, ERROR_NI);
+
+BOOL Lz32_MiniDumpWriteDump_Dbghelp_new(HANDLE hProcess, DWORD ProcessId, HANDLE hFile,
+	MINIDUMP_TYPE DumpType, PMINIDUMP_EXCEPTION_INFORMATION ExceptionParam,
+	PMINIDUMP_USER_STREAM_INFORMATION UserStreamParam,
+	PMINIDUMP_CALLBACK_INFORMATION CallbackParam)
+{
+	return FALSE;
+}

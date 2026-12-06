@@ -114,6 +114,7 @@ STUB Rpcrt4_I_RpcBindingInqLocalClientPID_stub;
 STUB Rpcrt4_I_RpcExceptionFilter_stub;
 STUB Rpcrt4_I_RpcGetBufferWithObject_stub;
 STUB Rpcrt4_NdrAsyncClientCall_stub;
+STUB Rpcrt4_NdrAsyncServerCall_stub;
 STUB Rpcrt4_NdrDcomAsyncClientCall_stub;
 STUB Rpcrt4_NdrGetUserMarshalInfo_stub;
 STUB Rpcrt4_NdrMesTypeAlignSize2_stub;

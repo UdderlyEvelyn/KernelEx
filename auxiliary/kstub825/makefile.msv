@@ -3,7 +3,7 @@ CXX = cl
 RES =
 DEF = /DEF:kstub825.def
 BIN = ..\..\output-i386\Release\Kstub825.dll
-LIBS = -nodefaultlib kernel32.lib user32.lib
+LIBS = -nodefaultlib kernel32.lib user32.lib ..\..\kexcrt\kexcrt.lib libc.lib
 LDFLAGS = /DLL /OPT:NOWIN98 /ENTRY:DllMain@12
 CXXFLAGS = /W3 /O2 /Oi /FD
 

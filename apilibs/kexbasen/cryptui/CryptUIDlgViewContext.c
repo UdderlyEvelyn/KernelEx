@@ -21,6 +21,7 @@
 
 #include <windows.h>
 #include <wintrust.h>
+#include <prsht.h>
 
 typedef struct {
 	DWORD            dwSize;

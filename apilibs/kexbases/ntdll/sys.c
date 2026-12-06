@@ -20,6 +20,8 @@
  */
 
 #include "_ntdll_apilist.h"
+#include "../kernel32/_kernel32_apilist.h"
+#include "../advapi32/_advapi32_apilist.h"
 #include "../user32/desktop.h"
 
 DWORD WINAPI Ring0Idle(PVOID lParam)

@@ -20,6 +20,7 @@
  */
 
 #include "_ntdll_apilist.h"
+#include "../kernel32/_kernel32_apilist.h"
 
 /* MAKE_EXPORT NtClose=NtClose */
 /* MAKE_EXPORT NtClose=ZwClose */

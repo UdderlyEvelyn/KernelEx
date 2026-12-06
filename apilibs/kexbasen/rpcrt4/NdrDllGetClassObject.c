@@ -22,6 +22,7 @@
 //PITA to compile alltogether right
 #define CINTERFACE
 #include <windows.h>
+#include <objbase.h>
 #include <RpcProxy.h>
 #ifdef LOAD_TLB_AS_64BIT
 #undef LOAD_TLB_AS_64BIT

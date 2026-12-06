@@ -26,12 +26,17 @@
 #include "common.h"
 
 
-enum  { Kernel32, Mmutilse, Msimg32, Msvcrt,
-        Shell32,  Shlwapi,  Unicows, User32 };
+/* Library order mirrors the final Kex22 delayload.obj string table
+ * (see the 4.5.2019 KEXBASEN.MAP in jumper's thread archive). */
+enum  { Advapi32, Cfgmgr32, Icmp, Imagehlp, Kernel32, Mmutilse, Msimg32,
+        Msvcrt, Ole32, Oleaut32, Schannel, Shell32, Shfolder, Shlwapi,
+        Unicows, User32 };
 #ifdef  NeedDelayVars
 static  LPSTR	szLibrary[] = {
+        "Advapi32.dll", "Cfgmgr32.dll", "Icmp.dll", "Imagehlp.dll",
         "Kernel32.dll", "Mmutilse.dll", "Msimg32.dll", "Msvcrt.dll",
-        "Shell32.dll",  "Shlwapi.dll",  "Unicows.dll", "User32.dll" };
+        "Ole32.dll",    "Oleaut32.dll", "Schannel.dll", "Shell32.dll",
+        "Shfolder.dll", "Shlwapi.dll",  "Unicows.dll", "User32.dll" };
 static	HMODULE hLibrary[sizeof(szLibrary)/sizeof(LPSTR)];
 #endif
 

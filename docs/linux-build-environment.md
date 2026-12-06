@@ -32,10 +32,11 @@ Installed/staged:
 - `C:\MSVC600` — portable VC6 tree copied from the Linux clone.
 - `C:\98DDK` — Win98 DDK installed from `98DDK.rar`
   (`https://tenox.pdp-11.net/os/win9x/98DDK.rar`).
-- `C:\Program Files\Microsoft Platform SDK` — Platform SDK installed from the
-  Archive.org ISO below.
-- `C:\PSDK2003` — earlier manually staged fallback headers/libs (from the
-  February 2003 SDK CAB payloads). The harness prefers the Program Files path.
+- `C:\Program Files\Microsoft Platform SDK` — April 2005 Server 2003 SP1 SDK,
+  installed from the Archive.org ISO below. Kept only as a fallback.
+- `C:\PSDK_Feb2003` — **preferred** manual staging of the February 2003 SDK,
+  extracted from the CAB payloads of `en_platformsdk_win2003.exe`. The harness
+  puts its `Include`/`Lib` directories first.
 - NSIS 3.11 portable from SourceForge (`nsis-3.11/Bin/makensis.exe`).
 
 `MSPDB60.DLL` must be reachable through `WINEPATH` from
@@ -49,15 +50,25 @@ The installed SDK came from:
 - ISO: `en_ws_2003_sp1_sdk_april_2005.iso` (395.2 MiB, publication date 2005-04-16).
 
 Important caveat: this is the **April 2005 Server 2003 R2 SP1 Platform SDK**, not
-the February 2003 edition. Multiple references (e.g. "A Brief History of Windows
-SDKs" and the Wikipedia Windows SDK timeline) identify **February 2003** as the
-last Platform SDK release that officially supported VC6 and the last with Win9x
-support. The April 2005 SDK can still provide useful headers/libs, but expect
-VC6 incompatibilities (`__w64`, C2733 overload errors, later CRT/library
-formats). If the 2005 SDK causes link-time issues, install the February 2003 SDK
-from Archive.org item `msdn-full`, file
-`Platform SDK and DDKs/en_platformsdk_win2003.exe` (also staged manually during
-this work).
+the February 2003 edition. Microsoft's own download page states that the last SDK
+working with VC6 is the February 2003 edition. The February 2003 SDK is therefore
+the correct one for this reconstruction.
+
+Microsoft download `id=15656` is **not** the VC6-compatible edition: it is the
+Windows Server 2003 SP1 Platform SDK ISO, version `3790.1830`, file
+`5.2.3790.1830.15.PlatformSDK_Svr2003SP1_rtm.img`. Its `ntverp.h` reports build
+3790 with QFE 1830. Use the February 2003 SDK instead: Archive.org item
+`msdn-full`, file `Platform SDK and DDKs/en_platformsdk_win2003.exe`.
+
+The user-provided copy at `~/Downloads/en_platformsdk_win2003/` is a web/ActiveX
+bootstrapper. Its `Setup.Exe` wrapper tries to launch `Setup64.Exe`, which is an
+**Itanium PE32+** binary and cannot run in the x86 Wine prefix; passing the
+autorun argument `default.htm` still relies on legacy ActiveX and fails. The
+payload is usable: extract the x86/common CABs (for example with 7-Zip),
+reconstruct normal filenames from the MSI file tables, and stage `Include/` and
+`Lib/` manually as `C:\PSDK_Feb2003`. The staged tree reports
+`VER_PRODUCTBUILD 3790`, `VER_PRODUCTBUILD_QFE 0`. Only i386 import libraries
+should be staged — some CABs contain IA64 copies of the same `.lib` names.
 
 ### DOSBox-X Win98 image
 

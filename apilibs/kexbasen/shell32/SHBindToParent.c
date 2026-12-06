@@ -22,6 +22,15 @@
 #define CINTERFACE
 #include <shlobj.h>
 
+/* VC98 shlobj.h lacks the Shell IL helpers; the VC6-compatible PSDK has them. */
+#ifndef _KEX_SHBINDTO_PARENT_IL_DEFINED
+#define _KEX_SHBINDTO_PARENT_IL_DEFINED
+LPITEMIDLIST __stdcall ILClone(LPCITEMIDLIST pidl);
+LPITEMIDLIST __stdcall ILFindLastID(LPCITEMIDLIST pidl);
+BOOL __stdcall ILRemoveLastID(LPITEMIDLIST pidl);
+void __stdcall ILFree(LPITEMIDLIST pidl);
+#endif
+
 /* MAKE_EXPORT SHBindToParent_new=SHBindToParent */
 HRESULT WINAPI SHBindToParent_new(LPCITEMIDLIST pidl, REFIID riid, VOID **ppv, LPCITEMIDLIST *ppidlLast)
 {

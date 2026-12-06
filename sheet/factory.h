@@ -22,6 +22,8 @@
 #ifndef _FACTORY_H
 #define _FACTORY_H
 
+#include <objbase.h>
+
 class CFactory : public IClassFactory
 {
 public:

@@ -21,6 +21,13 @@
 
 #define WINVER 0x0501
 #include <windows.h>
+#include <commdlg.h>
+#include <cderr.h>
+#include <stddef.h>
+
+#ifndef OPENFILENAME_SIZE_VERSION_400A
+#define OPENFILENAME_SIZE_VERSION_400A offsetof(OPENFILENAMEA, lpTemplateName)
+#endif
 
 /* MAKE_EXPORT GetOpenFileNameA_fix=GetOpenFileNameA */
 BOOL WINAPI GetOpenFileNameA_fix(LPOPENFILENAMEA lpofn)

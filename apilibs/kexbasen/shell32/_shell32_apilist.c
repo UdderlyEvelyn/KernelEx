@@ -31,11 +31,6 @@ BOOL init_shell32()
 	return TRUE;
 }
 
-BOOL init_shfolder()
-{
-	return TRUE;
-}
-
 void uninit_shell32()
 {
 	uninit_SHGetFolderPath();
@@ -84,13 +79,3 @@ static const apilib_unnamed_api shell32_ordinal_apis[] =
 
 const apilib_api_table apitable_shell32 = 
   DECL_TAB("SHELL32.DLL", shell32_named_apis, shell32_ordinal_apis);
-
-
-/*** Also use SHFOLDER_SHGetFolderPath fixes for Shfolder.dll ***/
-static const apilib_named_api shfolder_named_apis[] = 
-{
-	DECL_API("SHGetFolderPathA", SHGetFolderPathA_fix),
-	DECL_API("SHGetFolderPathW", SHGetFolderPathW_fix),
-};
-const apilib_api_table apitable_shfolder = 
-  DECL_TAB("SHFOLDER.DLL", shfolder_named_apis, NULL);

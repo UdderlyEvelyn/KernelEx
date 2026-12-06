@@ -22,6 +22,14 @@
 #include "common.h"
 #include "unifwd.h"
 
+#ifndef _KEX_UNIKERNEL32_CALENDAR_API_DEFINED
+#define _KEX_UNIKERNEL32_CALENDAR_API_DEFINED
+int __stdcall GetCalendarInfoA(unsigned long Locale, unsigned long Calendar,
+	unsigned long CalType, char* lpCalData, int cchData, unsigned long* lpValue);
+int __stdcall SetCalendarInfoA(unsigned long Locale, unsigned long Calendar,
+	unsigned long CalType, const char* lpCalData);
+#endif
+
 /* MAKE_EXPORT BuildCommDCBAndTimeoutsW_new=BuildCommDCBAndTimeoutsW */
 BOOL WINAPI BuildCommDCBAndTimeoutsW_new(LPCWSTR lpDefW, LPDCB lpDCB, LPCOMMTIMEOUTS lpCommTimeouts)
 {

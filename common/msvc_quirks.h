@@ -22,40 +22,23 @@
 /** @file
  * This file contains workarounds for compiler bugs.
  * This file is included in every file MSVC compiles via forced includes /FI flag.
+ *
+ * Type definitions that belong to Windows/PSDK headers are intentionally NOT
+ * declared here. Generated apilist headers now include the SDK preamble emitted
+ * by prep.exe; early typedefs used to conflict with the real headers.
  */
 
 #ifndef __MSVC_QUIRKS_H
 #define __MSVC_QUIRKS_H
 
-/* MSVC 6.0 quirks */
-/* PSDK basetsd.h defines UINT16; VC98 alone does not. */
-#ifndef _KEX_UINT16_DEFINED
-#define _KEX_UINT16_DEFINED
-typedef unsigned short UINT16;
+/* Generated apilist headers include winsock2.h. Keep windows.h from pulling
+ * in the incompatible legacy winsock.h first (the PSDK headers both exist). */
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
 #endif
 
-#ifndef _KEX_ULONG_PTR_DEFINED
-#define _KEX_ULONG_PTR_DEFINED
-typedef unsigned long ULONG_PTR;
-typedef long LONG_PTR;
-typedef unsigned long DWORD_PTR;
-#endif
-
-#ifndef _KEX_WAITORTIMERCALLBACK_DEFINED
-#define _KEX_WAITORTIMERCALLBACK_DEFINED
-typedef void (__stdcall *WAITORTIMERCALLBACK)(void*, unsigned char);
-#endif
-
-/* Handles used in generated apilist headers before windows.h is parsed. */
-#ifndef _KEX_MONITOR_HANDLE_DEFINED
-#define _KEX_MONITOR_HANDLE_DEFINED
-typedef struct HMONITOR__ *HMONITOR;
-typedef void* HDEVNOTIFY;
-struct tagMONITORINFO;
-typedef struct tagMONITORINFO *LPMONITORINFO;
-#endif
-
-/* PSDK 2003 constants missing from VC98 headers. */
+/* PSDK 2003 constants missing from VC98 headers. Kept as macros because they
+ * are harmless even when a newer SDK also defines them. */
 #ifndef WT_EXECUTEDEFAULT
 #define WT_EXECUTEDEFAULT             0x00000000
 #define WT_EXECUTEINIOTHREAD          0x00000001
@@ -74,19 +57,6 @@ typedef struct tagMONITORINFO *LPMONITORINFO;
 #ifndef ICC_LINK_CLASS
 #define ICC_LINK_CLASS 0x00008000
 #endif
-
-#ifndef _KEX_CALENDAR_API_DEFINED
-#define _KEX_CALENDAR_API_DEFINED
-int __stdcall GetCalendarInfoA(unsigned long Locale, unsigned long Calendar,
-	unsigned long CalType, char* lpCalData, int cchData, unsigned long* lpValue);
-int __stdcall GetCalendarInfoW(unsigned long Locale, unsigned long Calendar,
-	unsigned long CalType, unsigned short* lpCalData, int cchData, unsigned long* lpValue);
-int __stdcall SetCalendarInfoA(unsigned long Locale, unsigned long Calendar,
-	unsigned long CalType, const char* lpCalData);
-int __stdcall SetCalendarInfoW(unsigned long Locale, unsigned long Calendar,
-	unsigned long CalType, const unsigned short* lpCalData);
-#endif
-
 
 #if defined(_MSC_VER) && _MSC_VER < 1201
 

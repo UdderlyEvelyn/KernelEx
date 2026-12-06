@@ -26,11 +26,11 @@
 /* MAKE_EXPORT SHFOLDER_SHGetFolderPathA_new=SHGetFolderPathA */
 HRESULT WINAPI SHFOLDER_SHGetFolderPathA_new(HWND hwndOwner, int nFolder, HANDLE hToken, DWORD dwFlags, LPSTR pszPath)
 {
-	return SHGetFolderPathA_new(hwndOwner, nFolder, hToken, dwFlags, pszPath);
+	return SHGetFolderPathA_fix(hwndOwner, nFolder, hToken, dwFlags, pszPath);
 }
 
 /* MAKE_EXPORT SHFOLDER_SHGetFolderPathW_new=SHGetFolderPathW */
 HRESULT WINAPI SHFOLDER_SHGetFolderPathW_new(HWND hwndOwner, int nFolder, HANDLE hToken, DWORD dwFlags, LPWSTR pszPath)
 {
-	return SHGetFolderPathW_new(hwndOwner, nFolder, hToken, dwFlags, pszPath);
+	return SHGetFolderPathW_fix(hwndOwner, nFolder, hToken, dwFlags, pszPath);
 }

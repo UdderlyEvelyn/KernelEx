@@ -20,6 +20,7 @@
  */
 
 #include "_ntdll_apilist.h"
+#include "ntstatus.h"
 
 /* MAKE_EXPORT RtlNtStatusToDosError=RtlNtStatusToDosError */
 ULONG NTAPI RtlNtStatusToDosError(NTSTATUS Status)

@@ -20,6 +20,8 @@
  */
 
 #include <windows.h>
+#include <commdlg.h>
+#include <cderr.h>
 #include "opensavefile.h"
 
 static UINT WM_HELPMSGSTRING;

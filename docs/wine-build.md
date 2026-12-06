@@ -185,3 +185,37 @@ or PSDK header order adjustments. Core/tooling builds remain OK.
 
 Committing this state; remaining work is to finish the apilist generated-header
 include ordering, then build the remaining DSP projects and NSIS installer.
+
+## February 2003 PSDK and full apilib build (2026-12-06)
+
+The April 2005 SDK was replaced by a manual `C:\PSDK_Feb2003` staging built from
+the CAB payloads of the user-provided `en_platformsdk_win2003.exe`. The harness
+now puts that SDK first, forces `WIN32_LEAN_AND_MEAN` through
+`common/msvc_quirks.h`, uses VC98 resource headers for RC.EXE, writes linker
+response files to avoid `cmd.exe`'s line-length limit, and handles static-library
+DSP targets with LIB.EXE.
+
+Current `tools/wine_dsp_build.py` results from a clean tree:
+
+- OK: `kexcrt.lib`, `prep.exe`, `core/Release/KernelEx.dll`,
+  `apilibs/kexbasen/kexbasen.dll`, `apilibs/kexbases/kexbases.dll`,
+  `kexCOM.dll`, `kexcontrol.exe`, `sheet.dll`, `verify.exe`.
+- OK (manual makefile): `auxiliary/kstub825/Kstub825.dll`.
+- SKIP: `auxiliary/auxiliary.dsp` is an External Target with no compile/link
+  rules; its DLLs are still recovered binaries.
+- BLOCKED: `util/sdbcreate/sdbcreate.dsp` needs the Application Compatibility
+  Sdb API (`SdbCreateDatabase`, `SdbWrite*Tag`, etc.), not present in the staged
+  SDK/DDK.
+- `VKrnlEx.vxd` remains a DDK/VM build (previously built separately).
+
+Sources missing from the recovered Kex22 partial drops were reconstructed from
+the generated apilists, the released KEXBASEN/KEXBASES map files, and jumper's
+archived MSFN posts: `kexbasen/delayload.c`, the KEX22 `UNIMPL_FUNC` macro
+families in `common/common.h`, `User32/globals.c`, `User32/unicode_stubs.c`,
+ntdll DDK type shims in `common/ntddk_mini.h`, core-API fallbacks in
+`common/kexcore_extra.c`, and the NetAPI32 stubs/header recovered from
+`Kexbase.24c.7z`. These are source-built but not byte-identical to the original
+Kex22 binaries; see `docs/provenance-manifest.csv`.
+
+The generated apilist headers in the working tree were regenerated with the
+newly built `prep.exe` so the committed sources are self-consistent.

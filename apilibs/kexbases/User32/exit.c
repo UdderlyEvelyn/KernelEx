@@ -20,6 +20,7 @@
  */
 
 #include "../ntdll/_ntdll_apilist.h"
+#include "../kernel32/_kernel32_apilist.h"
 #include <stdlib.h>
 #include <shlwapi.h>
 #include "desktop.h"

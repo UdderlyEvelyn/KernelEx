@@ -27,6 +27,12 @@
 #include <malloc.h>
 #include "kexcoresdk.h"
 #include "kstructs.h"
+
+#ifndef _KEX_COMMON_UINT16_DEFINED
+#define _KEX_COMMON_UINT16_DEFINED
+typedef unsigned short UINT16;
+#endif
+
 #include "k32ord.h"
 
 #ifdef __cplusplus
@@ -73,10 +79,10 @@ VOID FASTCALL CallRing0(DWORD ProcAddress, PVOID lParam);
 #define STATUS_NI     0xC0000002L
 #endif
 
-/* NOTE: Jumper stub sources also use seUNIMPL_FUNC/s_UNIMPL_FUNC/rse_UNIMPL_FUNC
- * macro families not present in the original metaxor common.h. Those macro bodies
- * were not included in the recovered partial source packages; reconcile against
- * jumper's full common.h before building adapted stub sources. */
+/* Jumper Kex22 stub families. CommonUnimpStub (KERNEL32 ordinal 17) takes the
+ * return value in EAX, the argument-word count in CL and the last-error value
+ * in DL. The DS: prefix is the legacy import+delay stub form; ES: is the newer
+ * import-only form. The compiler builds here use the MSVC branches. */
 
 #ifdef __GNUC__
 #define UNIMPL_FUNC(name,params) \
@@ -96,6 +102,51 @@ VOID FASTCALL CallRing0(DWORD ProcAddress, PVOID lParam);
 		__asm jmp dword ptr [CommonUnimpStub] \
 	}
 #endif
+
+/* Zero return, default ERROR_NI. */
+#define sUNIMPL_FUNC(name,params) \
+	int __declspec(naked) __stdcall name##_stub() \
+	{ \
+		__asm xor eax,eax \
+		__asm mov cl, params \
+		__asm mov dl, ERROR_NI \
+		__asm jmp dword ptr [CommonUnimpStub] \
+	}
+
+/* Zero return, caller-specified last error. */
+#define seUNIMPL_FUNC(name,params,error) \
+	int __declspec(naked) __stdcall name##_stub() \
+	{ \
+		__asm xor eax,eax \
+		__asm mov cl, params \
+		__asm mov dl, error \
+		__asm jmp dword ptr [CommonUnimpStub] \
+	}
+
+/* Caller-specified return value, no last-error change. */
+#define rsUNIMPL_FUNC(name,ret,params) \
+	int __declspec(naked) __stdcall name##_stub() \
+	{ \
+		__asm mov eax, ret \
+		__asm mov cl, params \
+		__asm jmp dword ptr [CommonUnimpStub] \
+	}
+
+/* Caller-specified return value and last error. */
+#define rseUNIMPL_FUNC(name,ret,params,error) \
+	int __declspec(naked) __stdcall name##_stub() \
+	{ \
+		__asm mov eax, ret \
+		__asm mov cl, params \
+		__asm mov dl, error \
+		__asm jmp dword ptr [CommonUnimpStub] \
+	}
+
+/* Import-only (ES:) aliases used by later Kex22 stub modules. */
+#define se_UNIMPL_FUNC(name,params,error)  seUNIMPL_FUNC(name,params,error)
+#define rs_UNIMPL_FUNC(name,ret,params)    rsUNIMPL_FUNC(name,ret,params)
+#define rse_UNIMPL_FUNC(name,ret,params,error) rseUNIMPL_FUNC(name,ret,params,error)
+#define s_UNIMPL_FUNC(name,params)         sUNIMPL_FUNC(name,params)
 
 #define AtoW(str, bsize) MultiByteToWideChar(CP_ACP, 0, (LPCSTR)str##A, -1, (LPWSTR)str##W, bsize)
 #define WtoA(str, bsize) WideCharToMultiByte(CP_ACP, 0, (LPCWSTR)str##W, -1, (LPSTR)str##A, bsize, NULL, NULL)

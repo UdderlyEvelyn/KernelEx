@@ -1,0 +1,114 @@
+local_path,change_type,source_artifact,source_origin,method,evidence
+apilibs/CORE.INI,replaced,updates/jumper/2020-05-15/CORE.ini,malwarewatch Update (15.05.2020).7z,direct copy,byte-copied Core 20i
+apilibs/CORE.metaxor.ini,added,apilibs/CORE.INI (pre-replacement),metaxor/KernelEx baseline,direct copy,backup of original
+common/kexversion.h,added,updates/jumper/4.5.2019.24/kexversion.h,malwarewatch Update (4.5.2019.24).7z,direct copy,jumper version metadata
+apilibs/kexbases/Kernel32/_kernel32_apilist.c,adapted,updates/jumper/4.5.2019.24/_kernel32_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy+diff review,source snippet matches module path
+apilibs/kexbases/Kernel32/_kernel32_apilist.h,adapted,updates/jumper/4.5.2019.24/_kernel32_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy,paired header
+apilibs/kexbases/Kernel32/_kernel32_stubs.c,adapted,updates/jumper/4.5.2019.24/_kernel32_stubs.c,malwarewatch Update (4.5.2019.24).7z,direct copy+diff review,source snippet matches module path
+apilibs/kexbases/ntdll/_ntdll_apilist.c,adapted,updates/jumper/4.5.2019.24/_ntdll_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/ntdll/_ntdll_apilist.h,adapted,updates/jumper/4.5.2019.24/_ntdll_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy,paired header
+apilibs/kexbases/ntdll/_ntdll_stubs.c,adapted,updates/jumper/4.5.2019.24/_ntdll_stubs.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/ntdll/rtl.c,adapted,updates/jumper/4.5.2019.24/rtl.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/ntdll/RtlString.c,added,updates/jumper/4.5.2019.24/RtlString.c,malwarewatch Update (4.5.2019.24).7z,direct copy,new file from jumper package
+apilibs/kexbases/comctl32/_comctl32_apilist.c,adapted,updates/jumper/4.5.2019.24/_comctl32_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy,source snippet matches module path
+apilibs/kexbases/comctl32/_comctl32_apilist.h,adapted,updates/jumper/4.5.2019.24/_comctl32_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy,paired header
+apilibs/kexbasen/netapi32/_netapi32_apilist.c,adapted,updates/jumper/4.5.2019.24/_netapi32_apilist.c,malwarewatch Update (4.5.2019.24).7z,direct copy+path mapping,package header said kexbases\netapi32 but metaxor module is kexbasen/netapi32
+apilibs/kexbasen/netapi32/_netapi32_apilist.h,adapted,updates/jumper/4.5.2019.24/_netapi32_apilist.h,malwarewatch Update (4.5.2019.24).7z,direct copy+path mapping,component match
+apilibs/kexbasen/netapi32/_netapi32_stubs.c,added,updates/jumper/4.5.2019.24/_netapi32_stubs.c,malwarewatch Update (4.5.2019.24).7z,direct copy+path mapping,file absent in metaxor netapi32 dir
+common/Debug.c,added,updates/jumper/4.5.2019.24/Debug.c,malwarewatch Update (4.5.2019.24).7z,direct copy,not wired into metaxor build
+common/common.h,patched,MSFN topic 173233 changelog (4.5.2015.8 2015-03-05),MSFN archived thread/manual extraction,manual edit,added ERROR_NS/NI/HRESULT_NI/STATUS_NI constants per changelog
+core/apiconfmgr.cpp,patched,MSFN topic 173233 changelog (4.5.2015.8 2015-03-06),MSFN archived thread/manual extraction,manual edit,ALLOC_CAPACITY 10->16 per changelog
+core/apilib.cpp,patched,MSFN topic 173233 changelog (4.5.2015.8 2015-03-06),MSFN archived thread/manual extraction,manual edit,ALLOC_CAPACITY 10->16 per changelog
+apilibs/kexbases/k32ord.lib,added,updates/jumper/4.5.2019.24/k32ord.lib,malwarewatch Update (4.5.2019.24).7z,direct copy,build support artifact
+apilibs/kexbasen/k32ord.lib,added,updates/jumper/4.5.2019.24/k32ord.lib,malwarewatch Update (4.5.2019.24).7z,direct copy,build support artifact
+docs/jumper-msfn-research.md,added,MSFN topics 173233/157173/173302 + malwarewatch artifacts,web research,manual synthesis,cites sources
+docs/provenance.md,added,all derived changes,this session,manual synthesis,provenance tracker
+docs/provenance-manifest.csv,added,all derived changes,this session,manual synthesis,machine-readable manifest
+docs/binary-analysis.md,added,updates/jumper binaries,objdump/strings/sha256sum/manual,manual analysis,binary evidence
+updates/jumper/**,added,malwarewatch kernelex mirror,https://dl.malwarewatch.org/software/features/kernelex/,download+extract,preserved original artifacts
+updates/jumper/KernelEx-4.5.2019.24-TMT.7z,added,/home/udders/Downloads/KernelEx-4.5.2019.24-TMT.7z,user-provided download,direct copy,original jumper/TMT package archive; content matches malwarewatch 4.5.2019.24 payload
+apilibs/kexbases/shell32/_shell32_apilist.c,adapted,updates/jumper/4.5.2019.24/_shell32_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,package header kexbases\shell32
+apilibs/kexbases/shell32/_shell32_apilist.h,adapted,updates/jumper/4.5.2019.24/_shell32_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbases/shell32/_shell32_stubs.c,adapted,updates/jumper/4.5.2019.24/_shell32_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,package header kexbases\shell32
+apilibs/kexbases/User32/_user32_apilist.c,adapted,updates/jumper/4.5.2019.24/_user32_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,metaxor had existing file; replaced with jumper version
+apilibs/kexbases/User32/_user32_apilist.h,adapted,updates/jumper/4.5.2019.24/_user32_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbases/User32/_user32_stubs.c,adapted,updates/jumper/4.5.2019.24/_user32_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,jumper stubs
+apilibs/kexbases/comctl32/syslink.c,adapted,updates/jumper/4.5.2019.24/syslink.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,comctl32 syslink update
+apilibs/kexbases/Kernel32/version.c,adapted,updates/jumper/4.5.2019.24/version.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,jumper version.c
+apilibs/kexbases/Kernel32/SignalObjectAndWait.c,added,updates/jumper/4.5.2019.24/SignalObjectAndWait.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\kernel32\SignalObjectAndWait.c
+apilibs/kexbases/Kernel32/Vista.c,added,updates/jumper/4.5.2019.24/Vista.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\kernel32\Vista.c
+apilibs/kexbasen/shell32/SHGetFolderPath.c,adapted,updates/jumper/4.5.2019.24/SHGetFolderPath.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header indicates kexbasen\shell32; jumper+Tihiy
+apilibs/kexbasen/shell32/_shell32_apilist.c,adapted,updates/jumper/4.5.2019.24/_shell32n_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,used _shell32n_apilist per header (kexbasen\shell32)
+apilibs/kexbasen/shell32/_shell32_apilist.h,adapted,updates/jumper/4.5.2019.24/_shell32n_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbasen/setupapi/_setupapi_apilist.c,added,updates/jumper/4.5.2019.24/_setupapi_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,new module dir (setupapi) per header
+apilibs/kexbasen/setupapi/_setupapi_apilist.h,added,updates/jumper/4.5.2019.24/_setupapi_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbasen/setupapi/setupapi_forwards.c,added,updates/jumper/4.5.2019.24/setupapi_forwards.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbasen\setupapi
+apilibs/kexbases/other/_other_apilist.c,added,updates/jumper/4.5.2019.24/_other_apilist.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\other
+apilibs/kexbases/other/_other_apilist.h,added,updates/jumper/4.5.2019.24/_other_apilist.h,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,paired header
+apilibs/kexbases/other/_other_stubs.c,added,updates/jumper/4.5.2019.24/_other_stubs.c,KernelEx-4.5.2019.24-TMT.7z (same content),direct copy,header: kexbases\other
+apilibs/**/_*_apilist.c (29 files),overlay,updates/jumper/4.5.2019.24/_apilist.24c.7z (extracted),MSFN topic 173233 page 45 "Updated api lists and source code inside. Kexbase.24c.7z" (jumper),extract+copy with case-insensitive dir mapping,authoritative source-release overlay; applied over metaxor/hatarch-compatible tree
+common/version.h,patched,26pre2 KernelEx.dll disassembly (kexGetKEXVersion=0x04161A02)+sheet.dll resources,Ghidra headless decompilation,manual edit,KEX22 version metadata
+sheet/sheet.cpp,patched,26pre2 sheet.dll decompilation/resource strings,Ghidra headless decompilation,manual edit,version display major.minor.patch for 0xMMmmPPpp
+sheet/sheet.rc,patched,26pre2 sheet.dll VS_VERSION_INFO strings,strings -el,manual edit,Kex22 version metadata and URLs
+auxiliary/psapi/newapis.c,added,updates/jumper/2020-05-15/psapi.dll,Ghidra headless decompilation,manual source synthesis,2020 psapi new APIs and stubs
+auxiliary/psapi/psapi.def,rewritten,updates/jumper/2020-05-15/psapi.dll export table,objdump export parsing,manual edit,exact ordinals 1..27 and aliases
+auxiliary/psapi/makefile,patched,updates/jumper/2020-05-15/psapi.dll,Ghidra decompilation port,manual edit,add newapis.o
+auxiliary/psapi/makefile.msv,patched,updates/jumper/2020-05-15/psapi.dll,Ghidra decompilation port,manual edit,add newapis.obj
+auxiliary/uxtheme/delta2020.c,added,updates/jumper/2020-05-15/uxtheme.dll,Ghidra headless decompilation,manual source synthesis,2020 uxtheme stubs and real functions
+auxiliary/uxtheme/uxtheme.c,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,removed duplicate UNIMPL stubs now implemented in delta2020.c
+auxiliary/uxtheme/uxtheme.def,rewritten,updates/jumper/2020-05-15/uxtheme.dll export table,objdump export parsing,manual edit,exact ordinals and aliases
+auxiliary/uxtheme/makefile,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,add delta2020.o
+auxiliary/uxtheme/makefile.msv,patched,updates/jumper/2020-05-15/uxtheme.dll,Ghidra decompilation port,manual edit,add delta2020.obj
+core/resolver.cpp,patched (speculative),26pre2 KernelEx.dll strings + disassembly,objdump/Ghidra,manual edit,missing-API message argument association reconstructed
+sheet/resource.h,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,added IDC_KEXVER2 1013
+sheet/sheet.rc,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,added second version static control
+sheet/sheet.cpp,patched (speculative),26pre2 sheet.dll FUN_100027bb,Ghidra decompilation,manual edit,set/reposition second version control
+apilibs/CORE.INI,patched (speculative),26pre2 Kstub825.dll/Kstub825.ini in thread attachments,attachment inspection,manual edit,Kstub825 in BASE contents
+docs/speculative-ports.md,added,this session,manual synthesis,documented confidence and risk
+auxiliary/kstub825/kstub825.cpp,added (clean-room),Kstub825.dll decompilation + Kstub825.ini format + kexcoresdk.h,Ghidra headless decompilation,manual source synthesis,clean-room subset; no original source
+auxiliary/kstub825/kstub825.def,added,Kstub825.dll export table,objdump,manual edit,exports get_api_table
+auxiliary/kstub825/makefile,added,Kstub825 clean-room port,manual,manual synthesis,MinGW build file
+auxiliary/kstub825/makefile.msv,added,Kstub825 clean-room port,manual,manual synthesis,MSVC build file
+auxiliary/kstub825/Kstub825.ini,added,updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z,direct copy,reference config
+updates/jumper/Kstub825.dll,added,updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z,extracted copy,original binary for audit
+docs/version-tracking.md,added,Ghidra VT session Kex22Session,Ghidra headless,manual synthesis,VT method/results/limits
+docs/kstub825.md,added,Kstub825 binary + INI + Ghidra decompilation,manual,manual synthesis,clean-room scope and limits
+vxd/patch.cpp,patched,Win98 DDK build under Wine with VC98 headers,local build test,manual edit,replaced INT8 with signed char (2 occurrences) for DDK header compatibility
+docs/wine-build.md,updated,DOSBox-X archive inspection + DDK/Wine build tests,manual,manual synthesis,records successful VxD build
+tools/wine_dsp_build.py,added,Visual C++ 6 .dsp files,manual parser,manual synthesis,Wine/VC6 build harness
+common/msvc_quirks.h,patched,VC98 + Win98 DDK header gaps,local build test,manual edit,UINT16 and WAITORTIMERCALLBACK compat typedefs
+common/kexcoresdk.h,patched,VC6 release build of core,local build test,manual edit,no-op debug macros for KEXCORE_EXPORTS release
+core/debugproto.cpp,patched,VC6 release build of core,local build test,manual edit,guard debug dump functions with _DEBUG
+core/kexcoresdk.cpp,patched,link error for kexGetKernelExDirectory,local build test,manual edit,implement registry lookup
+docs/wine-build.md,updated,DSP harness and partial build results,manual,manual synthesis,build status and PSDK/NSIS notes
+common/msvc_quirks.h,patched,PSDK 2003 + VC98 header gaps,local build test,manual edit,ULONG_PTR/MONITOR/WT/calendar declarations
+apilibs/kexbasen/kernel32/ThreadPool.c,patched,VC98 InterlockedCompareExchange overload gap,local build test,manual edit,LONG-based Interlocked compat macros
+tools/wine_dsp_build.py,updated,PSDK 2003 staged include/lib paths,local build test,manual edit,optional PSDK paths
+docs/wine-build.md,updated,PSDK manual staging results,manual,manual synthesis,build status
+common/common.h,patched,PSDK 2003 installed + VC6 build,local build test,manual edit,reuse guarded FWDPROC typedef
+common/kexcoresdk.h,patched,PSDK 2003 installed + VC6 build,local build test,manual edit,include windows.h and define FWDPROC
+common/kstructs.h,patched,PSDK 2003 installed + VC6 build,local build test,manual edit,include windows.h
+common/msvc_quirks.h,patched,PSDK 2003 installed + VC6 build,local build test,manual edit,early handle typedefs and compat
+tools/wine_dsp_build.py,updated,interactive PSDK 2003 install path,local build test,manual edit,auto-detect Microsoft Platform SDK
+docs/wine-build.md,updated,PSDK 2003 interactive install status,manual,manual synthesis,remaining apilist header issue
+docs/linux-build-environment.md,added,Archive.org PSDK/DOSBox-X items + VC6/Wine notes + local build tests,manual,manual synthesis,complete build environment setup guide
+docs/linux-build-environment.md,updated,SP6 compiler verification via itsmattkc/MSVC600 pinned commit + nolffan/toolchains fetch.sh,local test,manual edit,document SP6 C2 12.00.9782
+docs/wine-build.md,updated,SP6 compiler verification,local test,manual edit,correct compiler revision note
+common/ntddk_mini.h,added,Kex22 ntdll apilist declarations + Win98 DDK WDM.H types,metaxor baseline + 98DDK.rar,clean-room synthesis,minimal native NT types for VC6 PSDK builds
+common/kexcore_extra.c,added,kexcoresdk.h declarations + Kex22 missing core API symbols,metaxor baseline + jumper KEXBASES.MAP,clean-room synthesis,fallback definitions for Core APIs absent from 4.5.2 core source
+common/common.h,updated,jumper 2015.03.05 changelog UNIMPL_FUNC descriptions,MSFN topic 173233 archived,manual synthesis,se/rse/rs/s UNIMPL_FUNC macro families
+common/msvc_quirks.h,updated,local Wine/VC6 build experiments,local build test,manual edit,global WIN32_LEAN_AND_MEAN to avoid winsock.h/winsock2.h conflict
+apilibs/kexbasen/delayload.c,added,delayload.h + KEXBASEN.MAP string/symbol table,jumper thread archive Release.11,clean-room reconstruction,delay-load forwarders and cached GetForwardProcName
+apilibs/kexbasen/crt_link_fix.c,added,LINK crt0.obj unresolved _main,local link test,clean-room synthesis,dummy main never called by DLL
+apilibs/kexbasen/oleaut32/_oleaut32_apilist.h,added,_oleaut32_apilist.c MAKE_EXPORT tags,metaxor baseline,clean-room reconstruction,missing generated header template
+apilibs/kexbasen/kexbasen.dsp,updated,stale DSP source paths vs in-tree files,metaxor baseline,manual edit,removed missing oleaut32.c and added shlord.c/_ole32_stubs.c
+apilibs/kexbases/User32/globals.c,added,desktop.c/winsta.c/exit.c unresolved symbols,metaxor baseline,clean-room synthesis,MprProcess/Msg32Process/ctype initializers
+apilibs/kexbases/User32/unicode_stubs.c,added,comctl32/syslink.c references,metaxor baseline,clean-room synthesis,RegisterClassW_new/DefWindowProcW_new wrappers
+apilibs/kexbases/ntdll/rtl_extra.c,added,ntfile.c references,metaxor baseline,clean-room synthesis,RtlUnicodeStringToOemString/RtlFreeOemString
+apilibs/kexbases/netapi32/_netapi32_apilist.h,copied,_netapi32_apilist.h,jumper Kexbase.24c.7z,direct copy,archived generated header
+apilibs/kexbases/netapi32/_netapi32_stubs.c,copied,_netapi32_stubs.c,jumper Kexbase.24c.7z,direct copy,archived stub definitions
+apilibs/kexbases/kexbases.dsp,updated,stale DSP source paths vs in-tree files,metaxor baseline,manual edit,corrected CompletionPorts.c to port.c and added consolidated sources
+tools/wine_dsp_build.py,updated,local Wine build experiments,local build test,manual edit,static-lib support/response files/PSDK_Feb2003 preference/RC include isolation
+auxiliary/kstub825/makefile.msv,updated,local link failures,local build test,manual edit,added kexcrt.lib and libc.lib
+docs/wine-build.md,updated,full February 2003 SDK apilib build,local build test,manual edit,recorded final build status
+docs/linux-build-environment.md,updated,February 2003 SDK wrapper failure,local inspection + Microsoft download page,manual edit,documented CAB staging and id=15656 finding

@@ -20,9 +20,14 @@
  */
 
 #include "unifwd.h"
+#include "delayload.h"
 #include "common.h"
 #include <shellapi.h>
 #include <shlwapi.h>
+
+FORWARD_TO(StrChrA, Shlwapi, StrChrA);
+FORWARD_TO(StrChrW, Shlwapi, StrChrW);
+FORWARD_TO(StrRStrIA, Shlwapi, StrRStrIA);
 
 /* MAKE_EXPORT DragQueryFileW_new=DragQueryFileW */
 UINT WINAPI DragQueryFileW_new(HDROP hDrop, UINT iFile, LPWSTR lpszFileW, UINT cch)

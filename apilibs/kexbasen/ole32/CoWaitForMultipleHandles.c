@@ -30,6 +30,8 @@
 #define COBJMACROS
 #define CINTERFACE
 #include <windows.h>
+#include <objbase.h>
+#include <dde.h>
 #include "kexcoresdk.h"
 
 #define COFLAGS_APARTMENTTHREADED 0x80

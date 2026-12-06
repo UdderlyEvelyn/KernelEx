@@ -20,6 +20,7 @@
  */
 
 #include "_ntdll_apilist.h"
+#include "../kernel32/_kernel32_apilist.h"
 
 /* MAKE_EXPORT NtCreateSection=NtCreateSection */
 /* MAKE_EXPORT NtCreateSection=ZwCreateSection */

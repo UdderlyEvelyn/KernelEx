@@ -23,12 +23,25 @@
 #include <malloc.h>
 #include "shlord.h"
 
-/* VC98 declares only the PVOID* InterlockedCompareExchange overload. */
+#ifndef _KEX_THREADPOOL_PTR_TYPES_DEFINED
+#define _KEX_THREADPOOL_PTR_TYPES_DEFINED
+typedef unsigned long ULONG_PTR;
+typedef long LONG_PTR;
+typedef unsigned long DWORD_PTR;
+#endif
+
+#ifndef _KEX_THREADPOOL_WAITORTIMERCALLBACK_DEFINED
+#define _KEX_THREADPOOL_WAITORTIMERCALLBACK_DEFINED
+typedef void (__stdcall *WAITORTIMERCALLBACK)(void*, unsigned char);
+#endif
+
+/* PSDK declares LONG-based InterlockedCompareExchange and pointer-based
+ * InterlockedExchangePointer. Keep call sites using long state values working. */
 #define InterlockedCompareExchange(dest, exchange, comparand) \
-	((long)InterlockedCompareExchange((void**)(dest), \
-		(void*)(long)(exchange), (void*)(long)(comparand)))
+	((long)InterlockedCompareExchange((volatile long*)(dest), \
+		(long)(exchange), (long)(comparand)))
 #define InterlockedExchangePointer(dest, value) \
-	((void*)InterlockedExchange((long*)(dest), (long)(long)(value)))
+	((void*)InterlockedExchange((volatile long*)(dest), (long)(long)(value)))
 
 /*
  *  The following functions are implemented:

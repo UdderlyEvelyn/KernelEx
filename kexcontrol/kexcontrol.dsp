@@ -91,6 +91,10 @@ LINK32=link.exe
 
 SOURCE=.\kexcontrol.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=..\common\kexcore_extra.c
+# End Source File
 # End Group
 # Begin Group "Header Files"
 

@@ -26,6 +26,26 @@
 #include <stdio.h>
 #include "resource.h"
 
+/* ShellExecuteW is absent from the Windows 98 shell; provide a local ANSI
+ * shim so verify.exe links and runs on the target platform. */
+HINSTANCE ShellExecuteW(HWND hwnd, LPCWSTR lpOperation, LPCWSTR lpFile,
+	LPCWSTR lpParameters, LPCWSTR lpDirectory, INT nShowCmd)
+{
+	char opA[64], fileA[MAX_PATH], paramsA[512], dirA[MAX_PATH];
+	WideCharToMultiByte(CP_ACP, 0, lpOperation, -1, opA, sizeof(opA), NULL, NULL);
+	WideCharToMultiByte(CP_ACP, 0, lpFile, -1, fileA, sizeof(fileA), NULL, NULL);
+	if (lpParameters)
+		WideCharToMultiByte(CP_ACP, 0, lpParameters, -1, paramsA, sizeof(paramsA), NULL, NULL);
+	else
+		paramsA[0] = 0;
+	if (lpDirectory)
+		WideCharToMultiByte(CP_ACP, 0, lpDirectory, -1, dirA, sizeof(dirA), NULL, NULL);
+	else
+		dirA[0] = 0;
+	/* WinExec is present on 9x and avoids an import from Shell32. */
+	return (HINSTANCE)(ULONG_PTR)WinExec(fileA, nShowCmd);
+}
+
 /* Program used to verify KernelEx installation.
  * If it annoys you add DWORD value "NoVerify" 
  * under HKLM\Software\KernelEx and set it to 1.

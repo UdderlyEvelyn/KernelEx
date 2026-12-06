@@ -31,6 +31,21 @@
 #include "..\gdi32\GdiObjects.h"
 #include "_user32_apilist.h"
 
+/* Reconstructed in User32/globals.c. */
+#define MAX_HARD_ERRORS 16
+typedef struct _HARD_ERROR_DATA {
+	PVOID lpHardErrorMessage;
+	PVOID lpHardErrorTitle;
+} HARD_ERROR_DATA, *PHARD_ERROR_DATA;
+extern DWORD gpidMpr;
+extern PPDB98 MprProcess;
+extern PPDB98 Msg32Process;
+extern DWORD HardErrorThreadId;
+extern PHARD_ERROR_DATA pHardErrorData[MAX_HARD_ERRORS + 1];
+DWORD Win32RaiseHardError(LPCSTR lpMessage, LPCSTR lpTitle, UINT uType, BOOL fWait);
+BOOL ppi_init(PPDB98 Process);
+BOOL pti_init(PTDB98 Thread);
+
 #define K32OBJ_DESKTOP    0x16
 #define K32OBJ_WINSTATION 0x17
 

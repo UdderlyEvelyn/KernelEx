@@ -44,7 +44,7 @@ HRESULT WINAPI SHGetFolderLocation_impl(
 	{
 		char szPath[MAX_PATH];
 
-		hr = SHGetFolderPathA_new(hwndOwner, nFolder, hToken, SHGFP_TYPE_CURRENT, szPath);
+		hr = SHGetFolderPathA_fix(hwndOwner, nFolder, hToken, SHGFP_TYPE_CURRENT, szPath);
 		if (SUCCEEDED(hr))
 		{
 			DWORD attributes = 0;

@@ -71,7 +71,7 @@ BOOL init_tryentercritsec()
 void WINAPI DeleteCriticalSection_fix(PCRITICAL_SECTION lpCriticalSection)
 {
 	//make DeleteCriticalSection not fail on deleted section
-	byte* deleted = (byte*) lpCriticalSection;
+	BYTE* deleted = (BYTE*) lpCriticalSection;
 	if (*deleted != 0) DeleteCriticalSection(lpCriticalSection);
 }
 

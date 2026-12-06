@@ -18,6 +18,8 @@ VC = r"C:\MSVC600\VC98\Bin"
 COMMON_BIN = r"C:\MSVC600\Common\MSDev98\Bin"
 DDK_INC = r"C:\98DDK\inc\win98"
 DDK_LIB = r"C:\98DDK\lib\i386\free"
+PSDK_FEB_INC = r"C:\PSDK_Feb2003\Include"
+PSDK_FEB_LIB = r"C:\PSDK_Feb2003\Lib"
 PSDK_INC = r"C:\Program Files\Microsoft Platform SDK\Include"
 PSDK_LIB = r"C:\Program Files\Microsoft Platform SDK\Lib"
 PSDK_FALLBACK_INC = r"C:\PSDK2003\Include"
@@ -35,8 +37,10 @@ def win_path(p):
 def parse_dsp(path, config):
     text = path.read_text(errors="replace")
     lines = text.splitlines()
+    has_cfg = any("$(CFG)" in line for line in lines)
     current_cfg = None
-    active = False
+    # Some simple projects (kexcrt) have no !IF configuration blocks.
+    active = not has_cfg
     cpp, rsc, link = [], [], []
     outdir = "Release"
     sources = []
@@ -98,11 +102,16 @@ def output_name(dsp, link, target_type):
     stem = dsp.stem
     if "Dynamic-Link Library" in target_type:
         return f"{stem}.dll"
+    if "Static Library" in target_type:
+        return f"{stem}.lib"
     return f"{stem}.exe"
 
 
 def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
     cpp, rsc, link, outdir, sources, target_type = parse_dsp(dsp, config)
+    if "External Target" in target_type:
+        print(f"SKIP {dsp} (external/custom-build target)", file=sys.stderr)
+        return True
     # /YX (automatic PCH) reuses a PCH across differently-configured TUs and
     # produces stale declarations in VC6; disable it for reproducible builds.
     cpp = " ".join(t for t in cpp.split() if t.lower() not in ("/yx", "/yx-"))
@@ -143,55 +152,72 @@ def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
             cmd += [win_path(proj / src), "/Fo" + win_path(obj)]
             cmds.append((src, cmd))
 
-    # Turn the Visual Studio link line into a link command. Keep only switches
-    # and libraries; object/resource/def files are supplied explicitly.
-    link_tokens = shlex.split(link, posix=False)
-    link_flags = []
-    skip_next = False
-    for i, tok in enumerate(link_tokens):
-        if skip_next:
-            skip_next = False
-            continue
-        if tok.lower() in ("/entry:",):
-            skip_next = True
-            continue
-        if tok.startswith("/out:"):
-            continue
-        if tok.startswith("/"):
-            link_flags.append(tok)
-        elif tok.lower().endswith((".lib", ".clb")):
-            link_flags.append(tok)
+    if "Static Library" in target_type:
+        link_cmd = [VC + r"\LIB.EXE", "/NOLOGO", "/MACHINE:IX86"]
+        for obj in objs:
+            link_cmd.append(win_path(obj))
+        link_cmd.append("/OUT:" + win_path(out_path))
+    else:
+        # Turn the Visual Studio link line into a link command. Keep only
+        # switches and libraries; object/resource/def files are explicit.
+        link_tokens = shlex.split(link, posix=False)
+        link_flags = []
+        skip_next = False
+        for i, tok in enumerate(link_tokens):
+            if skip_next:
+                skip_next = False
+                continue
+            if tok.lower() in ("/entry:",):
+                skip_next = True
+                continue
+            if tok.startswith("/out:"):
+                continue
+            if tok.startswith("/"):
+                link_flags.append(tok)
+            elif tok.lower().endswith((".lib", ".clb")):
+                link_flags.append(tok)
 
-    link_cmd = [VC + r"\LINK.EXE"] + link_flags
-    k32_lib = None
-    if dsp.name.lower() == "core.dsp":
-        k32_lib = out_path.parent / "k32ord.lib"
-        link_cmd.append(win_path(k32_lib))
+        # VC6's LIBC.LIB and the reconstructed kexcrt overlap on a few CRT
+        # symbols; keep the first definition (kexcrt, listed before LIBC).
+        link_cmd = [VC + r"\LINK.EXE"] + link_flags + ["/force:multiple"]
+        if dsp.name.lower() == "core.dsp":
+            link_cmd.append(win_path(out_path.parent / "k32ord.lib"))
 
-    for lib in extra_libs:
-        link_cmd.append(lib)
-    for obj in objs:
-        link_cmd.append(win_path(obj))
-    for res in rcs:
-        link_cmd.append(win_path(res))
-    for df in defs:
-        link_cmd.append("/DEF:" + win_path(proj / df))
-    link_cmd.append("/OUT:" + win_path(out_path))
+        for lib in extra_libs:
+            link_cmd.append(lib)
+        for obj in objs:
+            link_cmd.append(win_path(obj))
+        for res in rcs:
+            link_cmd.append(win_path(res))
+        for df in defs:
+            link_cmd.append("/DEF:" + win_path(proj / df))
+        link_cmd.append("/OUT:" + win_path(out_path))
 
+    k32_lib = out_path.parent / "k32ord.lib"
     bat = []
     bat.append("@echo off")
     bat.append("set PATH=" + VC + ";" + COMMON_BIN + ";C:\\98DDK\\bin;%PATH%")
-    incs = [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include",
-            r"C:\MSVC600\VC98\ATL\Include", win_path(root / "common"), DDK_INC]
-    libs = [r"C:\MSVC600\VC98\Lib", r"C:\MSVC600\VC98\MFC\Lib",
-            win_path(root / "output-i386" / "Release")]
-    if (Path.home() / ".wine/drive_c/Program Files/Microsoft Platform SDK/Include").exists():
-        incs.append(PSDK_INC)
-        libs.append(PSDK_LIB)
-    elif (Path.home() / ".wine/drive_c/PSDK2003/Include").exists():
-        incs.append(PSDK_FALLBACK_INC)
-        libs.append(PSDK_FALLBACK_LIB)
+    incs = []
+    libs = []
+    if (Path.home() / ".wine/drive_c/PSDK_Feb2003/Include").exists():
+        incs.append(PSDK_FEB_INC)
+        libs.append(PSDK_FEB_LIB)
+    incs += [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include",
+             r"C:\MSVC600\VC98\ATL\Include", win_path(root / "common"), DDK_INC]
+    libs += [r"C:\MSVC600\VC98\Lib", r"C:\MSVC600\VC98\MFC\Lib",
+             win_path(root / "output-i386" / "Release")]
+    if not (Path.home() / ".wine/drive_c/PSDK_Feb2003/Include").exists():
+        if (Path.home() / ".wine/drive_c/Program Files/Microsoft Platform SDK/Include").exists():
+            incs.append(PSDK_INC)
+            libs.append(PSDK_LIB)
+        elif (Path.home() / ".wine/drive_c/PSDK2003/Include").exists():
+            incs.append(PSDK_FALLBACK_INC)
+            libs.append(PSDK_FALLBACK_LIB)
     bat.append("set INCLUDE=" + ";".join(incs))
+    # RC.EXE needs the VC98 resource headers; the PSDK winres.h is a stripped
+    # MFC-era copy that omits VS_VERSION_INFO and the language constants.
+    rc_incs = [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include",
+               win_path(root / "common")]
     bat.append("set LIB=" + ";".join(libs))
     bat.append("cd /d " + win_path(proj))
     if dsp.name.lower() == "core.dsp":
@@ -204,11 +230,19 @@ def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
                    win_path(k32_lib) + " " + win_path(k32_obj))
         bat.append("if errorlevel 1 exit /b 1")
     for src, cmd in cmds:
+        if src.endswith(".rc"):
+            bat.append("set INCLUDE=" + ";".join(rc_incs))
         bat.append("echo " + " ".join(cmd))
         bat.append(" ".join(cmd))
         bat.append("if errorlevel 1 exit /b 1")
-    bat.append("echo " + " ".join(link_cmd))
-    bat.append(" ".join(link_cmd))
+        if src.endswith(".rc"):
+            bat.append("set INCLUDE=" + ";".join(incs))
+    # cmd.exe has an 8191-character line limit; use a linker response file.
+    rsp_path = out_path.parent / "_link.rsp"
+    rsp_path.write_text("\r\n".join(link_cmd[1:]) + "\r\n")
+    rsp_win = win_path(rsp_path)
+    bat.append("echo " + link_cmd[0] + " @" + rsp_win)
+    bat.append(link_cmd[0] + " @" + rsp_win)
     bat.append("if errorlevel 1 exit /b 1")
 
     bat_path = out_path.parent / "_build.bat"

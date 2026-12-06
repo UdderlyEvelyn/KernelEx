@@ -94,3 +94,21 @@ docs/wine-build.md,updated,PSDK 2003 interactive install status,manual,manual sy
 docs/linux-build-environment.md,added,Archive.org PSDK/DOSBox-X items + VC6/Wine notes + local build tests,manual,manual synthesis,complete build environment setup guide
 docs/linux-build-environment.md,updated,SP6 compiler verification via itsmattkc/MSVC600 pinned commit + nolffan/toolchains fetch.sh,local test,manual edit,document SP6 C2 12.00.9782
 docs/wine-build.md,updated,SP6 compiler verification,local test,manual edit,correct compiler revision note
+common/ntddk_mini.h,added,Kex22 ntdll apilist declarations + Win98 DDK WDM.H types,metaxor baseline + 98DDK.rar,clean-room synthesis,minimal native NT types for VC6 PSDK builds
+common/kexcore_extra.c,added,kexcoresdk.h declarations + Kex22 missing core API symbols,metaxor baseline + jumper KEXBASES.MAP,clean-room synthesis,fallback definitions for Core APIs absent from 4.5.2 core source
+common/common.h,updated,jumper 2015.03.05 changelog UNIMPL_FUNC descriptions,MSFN topic 173233 archived,manual synthesis,se/rse/rs/s UNIMPL_FUNC macro families
+common/msvc_quirks.h,updated,local Wine/VC6 build experiments,local build test,manual edit,global WIN32_LEAN_AND_MEAN to avoid winsock.h/winsock2.h conflict
+apilibs/kexbasen/delayload.c,added,delayload.h + KEXBASEN.MAP string/symbol table,jumper thread archive Release.11,clean-room reconstruction,delay-load forwarders and cached GetForwardProcName
+apilibs/kexbasen/crt_link_fix.c,added,LINK crt0.obj unresolved _main,local link test,clean-room synthesis,dummy main never called by DLL
+apilibs/kexbasen/oleaut32/_oleaut32_apilist.h,added,_oleaut32_apilist.c MAKE_EXPORT tags,metaxor baseline,clean-room reconstruction,missing generated header template
+apilibs/kexbasen/kexbasen.dsp,updated,stale DSP source paths vs in-tree files,metaxor baseline,manual edit,removed missing oleaut32.c and added shlord.c/_ole32_stubs.c
+apilibs/kexbases/User32/globals.c,added,desktop.c/winsta.c/exit.c unresolved symbols,metaxor baseline,clean-room synthesis,MprProcess/Msg32Process/ctype initializers
+apilibs/kexbases/User32/unicode_stubs.c,added,comctl32/syslink.c references,metaxor baseline,clean-room synthesis,RegisterClassW_new/DefWindowProcW_new wrappers
+apilibs/kexbases/ntdll/rtl_extra.c,added,ntfile.c references,metaxor baseline,clean-room synthesis,RtlUnicodeStringToOemString/RtlFreeOemString
+apilibs/kexbases/netapi32/_netapi32_apilist.h,copied,_netapi32_apilist.h,jumper Kexbase.24c.7z,direct copy,archived generated header
+apilibs/kexbases/netapi32/_netapi32_stubs.c,copied,_netapi32_stubs.c,jumper Kexbase.24c.7z,direct copy,archived stub definitions
+apilibs/kexbases/kexbases.dsp,updated,stale DSP source paths vs in-tree files,metaxor baseline,manual edit,corrected CompletionPorts.c to port.c and added consolidated sources
+tools/wine_dsp_build.py,updated,local Wine build experiments,local build test,manual edit,static-lib support/response files/PSDK_Feb2003 preference/RC include isolation
+auxiliary/kstub825/makefile.msv,updated,local link failures,local build test,manual edit,added kexcrt.lib and libc.lib
+docs/wine-build.md,updated,full February 2003 SDK apilib build,local build test,manual edit,recorded final build status
+docs/linux-build-environment.md,updated,February 2003 SDK wrapper failure,local inspection + Microsoft download page,manual edit,documented CAB staging and id=15656 finding

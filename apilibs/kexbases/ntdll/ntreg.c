@@ -21,6 +21,7 @@
 
 #include "_ntdll_apilist.h"
 #include "../advapi32/_advapi32_apilist.h"
+#include "../advapi32/_advapi32_apilist.h"
 
 /* MAKE_EXPORT NtOpenKey=NtOpenKey */
 /* MAKE_EXPORT NtOpenKey=ZwOpenKey */

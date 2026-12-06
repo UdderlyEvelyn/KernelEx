@@ -1,0 +1,55 @@
+KernelEx reconstruction snapshot (UNTESTED / NOT AN OFFICIAL RELEASE)
+====================================================================
+
+This package is a development snapshot assembled from the KernelEx
+reconstruction tree. It is NOT validated on Windows 98/ME. Use only in a
+disposable VM.
+
+Requirements (not included)
+---------------------------
+- Official KernelEx 4.5.2 installed first.
+- The 4.5.2016.18 full update must already be installed before applying the
+  26pre2-era files (per the recovered Kex22 26pre2 readme).
+- Unicows 1.1.3790.0 should be installed in Windows\System.
+- Backup C:\WINDOWS\KERNELEX before copying these files.
+
+Installation (overlay style)
+----------------------------
+1. Install KernelEx 4.5.2 and the 4.5.2016.18 full update.
+2. Reboot.
+3. Copy the contents of bin\ into C:\WINDOWS\KERNELEX.
+4. Reboot again.
+
+File provenance
+---------------
+Source-built in this reconstruction (VC6 SP6 under Wine, February 2003 PSDK):
+- KernelEx.dll, VKrnlEx.vxd (VxD built with the Win98 DDK separately).
+- kexbasen.dll, kexbases.dll, KexCOM.dll, sheet.dll, Verify.exe,
+  kexcontrol.exe, Kstub825.dll.
+- prep.exe (build tool, not installed).
+
+Recovered binary artifacts (not rebuilt from this source tree):
+- ApiHook.dll, ApiLog.exe - from the 4.5.2019.24 package.
+- psapi.dll, uxtheme.dll - from the 2020-05-15 jumper auxiliary update.
+- CORE.INI - from the current source tree, with the speculative Kstub825 entry.
+- Kstub825.ini - from Kex22_26pre2.7z.
+
+Known limitations
+-----------------
+- Several source files missing from the recovered Kex22 partial drops were
+  reconstructed from generated apilists, released map files and archived MSFN
+  posts; these are not byte-identical to the original Kex22 binaries.
+- kexcore_extra.c supplies fallback definitions for Core APIs missing from the
+  4.5.2-era core source. These must be replaced by real Core implementations
+  before the snapshot is treated as a faithful Kex22 rebuild.
+- util/sdbcreate/sdbcreate is blocked by the missing Application Compatibility
+  Sdb API; its binary is not included.
+- auxiliary/auxiliary.dsp is an External Target and was not built; its DLLs are
+  still recovered binaries.
+- The speculative resolver logging and Kstub825 CORE.INI change are unvalidated.
+- No runtime testing in Windows 98/ME was performed.
+
+Documentation in docs/ describes the build environment, binary analysis,
+Ghidra version tracking, Kstub825 reconstruction, and provenance.
+
+See SHA256SUMS for artifact hashes.

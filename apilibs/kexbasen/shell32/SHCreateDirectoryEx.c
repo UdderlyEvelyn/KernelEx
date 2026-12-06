@@ -26,6 +26,12 @@
 #include <shlobj.h>
 #include "common.h"
 
+/* VC98 shlobj.h lacks SHCreateDirectory; the VC6-compatible PSDK has it. */
+#ifndef _KEX_SHCREATEDIRECTORY_DEFINED
+#define _KEX_SHCREATEDIRECTORY_DEFINED
+int __stdcall SHCreateDirectory(HWND hwnd, const unsigned short* path);
+#endif
+
 /*  SHCreateDirectory exists since 95 and ofc ANSI;
  *	SHCreateDirectoryEx is in ME shell but no security anyway.
  */

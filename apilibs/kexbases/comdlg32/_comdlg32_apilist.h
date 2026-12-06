@@ -23,6 +23,7 @@
 #define _COMDLG32_APILIST_H
 
 #include "kexcoresdk.h"
+#include <windows.h>
 #include <ole2.h>
 #include <commdlg.h>
 
