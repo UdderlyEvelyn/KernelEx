@@ -140,3 +140,30 @@ void* kexGetK32Lock()
 {
 	return krnl32lock;
 }
+
+/* Return the KernelEx installation directory from HKLM\Software\KernelEx.
+   This SDK function is used by debug.cpp and the apilib modules. */
+UINT kexGetKernelExDirectory(LPSTR lpBuffer, UINT uSize)
+{
+	HKEY key;
+	DWORD type;
+	DWORD size = uSize;
+
+	if (!lpBuffer || !uSize)
+		return 0;
+	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, "Software\\KernelEx", 0,
+		KEY_QUERY_VALUE, &key) != ERROR_SUCCESS)
+		return 0;
+	if (RegQueryValueEx(key, "InstallDir", NULL, &type,
+		(BYTE*)lpBuffer, &size) != ERROR_SUCCESS || type != REG_SZ)
+	{
+		RegCloseKey(key);
+		return 0;
+	}
+	RegCloseKey(key);
+	if (size < uSize)
+		lpBuffer[size] = 0;
+	else
+		lpBuffer[uSize - 1] = 0;
+	return (UINT)lstrlen(lpBuffer);
+}

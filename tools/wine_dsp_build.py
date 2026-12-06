@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Minimal VC6 .dsp build driver for Wine.
+
+Parses old Visual C++ 6 .dsp files and emits/runs cl.exe / rc.exe / link.exe
+commands. Only the release configuration is supported. This is intentionally
+a small, auditable harness rather than a full IDE replacement.
+"""
+
+import argparse
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+VC = r"C:\MSVC600\VC98\Bin"
+COMMON_BIN = r"C:\MSVC600\Common\MSDev98\Bin"
+DDK_INC = r"C:\98DDK\inc\win98"
+DDK_LIB = r"C:\98DDK\lib\i386\free"
+PSDK_INC = r"C:\PSDK2003\Include"
+PSDK_LIB = r"C:\PSDK2003\Lib"
+
+
+def win_path(p):
+    """Translate an absolute unix path under / to a Wine Z: path."""
+    p = str(p)
+    if not p.startswith("/"):
+        return p
+    return "Z:" + p.replace("/", "\\")
+
+
+def parse_dsp(path, config):
+    text = path.read_text(errors="replace")
+    lines = text.splitlines()
+    current_cfg = None
+    active = False
+    cpp, rsc, link = [], [], []
+    outdir = "Release"
+    sources = []
+    excluded = set()
+    last_source = None
+    target_type = ""
+
+    for raw in lines:
+        line = raw.strip()
+        m = re.match(r'!IF\s+"\$\(CFG\)"\s+==\s+"([^"]+)"', line)
+        if not m:
+            m = re.match(r'!ELSEIF\s+"\$\(CFG\)"\s+==\s+"([^"]+)"', line)
+        if m:
+            current_cfg = m.group(1)
+            active = current_cfg == config or (
+                config not in (current_cfg,) and current_cfg.endswith("Win32 " + config.replace("Win32 ", ""))
+            )
+            last_source = None
+            continue
+        if line.startswith("!ENDIF"):
+            active = False
+            last_source = None
+            continue
+
+        if line.startswith("# TARGTYPE"):
+            tm = re.search(r'"Win32 \(x86\) ([^"]+)"', line)
+            if tm:
+                target_type = tm.group(1)
+            continue
+
+        if active:
+            for prefix, bucket in (("CPP", cpp), ("RSC", rsc), ("LINK32", link)):
+                am = re.match(r"#\s+ADD\s+" + prefix + r"\s+(.+)$", line)
+                if am:
+                    bucket.append(am.group(1).strip())
+            om = re.match(r"#\s+PROP\s+Output_Dir\s+\"([^\"]+)\"", line)
+            if om:
+                outdir = om.group(1)
+
+        if line.startswith("SOURCE="):
+            src = line[len("SOURCE="):].strip().strip('"')
+            if "InputPath" not in src:
+                src = src.replace("\\", "/")
+                sources.append(src)
+                last_source = src
+
+        if active and last_source and line.startswith("# PROP Exclude_From_Build 1"):
+            excluded.add(last_source)
+            last_source = None
+
+    sources = [s for s in sources if s not in excluded]
+    return " ".join(cpp), " ".join(rsc), " ".join(link), outdir, sources, target_type
+
+
+def output_name(dsp, link, target_type):
+    m = re.search(r'/out:"?([^"\s]+)"?', link, re.I)
+    if m:
+        return m.group(1)
+    stem = dsp.stem
+    if "Dynamic-Link Library" in target_type:
+        return f"{stem}.dll"
+    return f"{stem}.exe"
+
+
+def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
+    cpp, rsc, link, outdir, sources, target_type = parse_dsp(dsp, config)
+    proj = dsp.parent
+    out = output_name(dsp, link, target_type).replace("\\", "/")
+    if out.startswith(outdir + "/"):
+        out_path = proj / out
+    else:
+        out_path = proj / outdir / out
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    objs = []
+    rcs = []
+    defs = []
+    cmds = []
+    for src in sources:
+        if src.endswith(".h"):
+            continue
+        if src.endswith(".def"):
+            defs.append(src)
+            continue
+        if src.endswith(".rc"):
+            obj = out_path.parent / (Path(src).stem + ".res")
+            rcs.append(obj)
+            cmd = [r"C:\MSVC600\Common\MSDev98\Bin\RC.EXE", rsc,
+                   '"/fo' + win_path(obj) + '"', win_path(proj / src)]
+            cmds.append((src, cmd))
+            continue
+        if src.endswith((".c", ".cpp", ".cxx")):
+            obj = out_path.parent / (Path(src).stem + ".obj")
+            objs.append(obj)
+            cmd = [VC + r"\CL.EXE", cpp,
+                   '/FI"' + win_path(root / "common" / "msvc_quirks.h") + '"']
+            for inc in extra_includes:
+                cmd.append("/I" + inc)
+            if "/c" not in cpp.lower().split():
+                cmd.append("/c")
+            cmd += [win_path(proj / src), "/Fo" + win_path(obj)]
+            cmds.append((src, cmd))
+
+    # Turn the Visual Studio link line into a link command. Keep only switches
+    # and libraries; object/resource/def files are supplied explicitly.
+    link_tokens = shlex.split(link, posix=False)
+    link_flags = []
+    skip_next = False
+    for i, tok in enumerate(link_tokens):
+        if skip_next:
+            skip_next = False
+            continue
+        if tok.lower() in ("/entry:",):
+            skip_next = True
+            continue
+        if tok.startswith("/out:"):
+            continue
+        if tok.startswith("/"):
+            link_flags.append(tok)
+        elif tok.lower().endswith((".lib", ".clb")):
+            link_flags.append(tok)
+
+    link_cmd = [VC + r"\LINK.EXE"] + link_flags
+    k32_lib = None
+    if dsp.name.lower() == "core.dsp":
+        k32_lib = out_path.parent / "k32ord.lib"
+        link_cmd.append(win_path(k32_lib))
+
+    for lib in extra_libs:
+        link_cmd.append(lib)
+    for obj in objs:
+        link_cmd.append(win_path(obj))
+    for res in rcs:
+        link_cmd.append(win_path(res))
+    for df in defs:
+        link_cmd.append("/DEF:" + win_path(proj / df))
+    link_cmd.append("/OUT:" + win_path(out_path))
+
+    bat = []
+    bat.append("@echo off")
+    bat.append("set PATH=" + VC + ";" + COMMON_BIN + ";C:\\98DDK\\bin;%PATH%")
+    incs = [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include", r"C:\MSVC600\VC98\ATL\Include", win_path(root / "common"), DDK_INC] + extra_includes
+    libs = [r"C:\MSVC600\VC98\Lib", r"C:\MSVC600\VC98\MFC\Lib", win_path(root / "output-i386" / "Release")] + extra_libs
+    if Path(r"C:\PSDK2003\Include").exists():
+        incs.append(PSDK_INC)
+        libs.append(PSDK_LIB)
+    bat.append("set INCLUDE=" + ";".join(incs))
+    bat.append("set LIB=" + ";".join(libs))
+    bat.append("cd /d " + win_path(proj))
+    if dsp.name.lower() == "core.dsp":
+        k32_obj = out_path.parent / "k32ord.obj"
+        bat.append(VC + r"\CL.EXE /nologo /c /TC /DK32ORD_IMPLIB /FI..\common\msvc_quirks.h /I..\common /Fo" +
+                   win_path(k32_obj) + " " + win_path(proj / ".." / "common" / "k32ord.h"))
+        bat.append("if errorlevel 1 exit /b 1")
+        bat.append(VC + r"\LIB.EXE /NOLOGO /MACHINE:IX86 /DEF:" +
+                   win_path(proj / ".." / "common" / "k32ord.def") + " /OUT:" +
+                   win_path(k32_lib) + " " + win_path(k32_obj))
+        bat.append("if errorlevel 1 exit /b 1")
+    for src, cmd in cmds:
+        bat.append("echo " + " ".join(cmd))
+        bat.append(" ".join(cmd))
+        bat.append("if errorlevel 1 exit /b 1")
+    bat.append("echo " + " ".join(link_cmd))
+    bat.append(" ".join(link_cmd))
+    bat.append("if errorlevel 1 exit /b 1")
+
+    bat_path = out_path.parent / "_build.bat"
+    bat_path.write_text("\r\n".join(bat) + "\r\n")
+    if dry_run:
+        print("\n".join(bat))
+        return True
+    env = os.environ.copy()
+    env["WINEDEBUG"] = "-all"
+    r = subprocess.run(["wine", "cmd", "/c", win_path(bat_path)], env=env, timeout=1800)
+    if r.returncode != 0:
+        print(f"FAILED {dsp}", file=sys.stderr)
+        return False
+    if not out_path.exists():
+        print(f"MISSING OUTPUT {out_path}", file=sys.stderr)
+        return False
+    print(f"OK {out_path}")
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", required=True, help="unix path to source tree copy")
+    ap.add_argument("--config", default="Win32 Release")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("projects", nargs="*")
+    args = ap.parse_args()
+
+    root = Path(args.root).resolve()
+    config = args.config if args.config.startswith("Win32 ") else "Win32 " + args.config
+    default_projects = [
+        "util/prep/prep.dsp",
+        "core/core.dsp",
+        "apilibs/kexbasen/kexbasen.dsp",
+        "apilibs/kexbases/kexbases.dsp",
+        "kexCOM/kexCOM.dsp",
+        "sheet/sheet.dsp",
+        "verify/verify.dsp",
+        "util/sdbcreate/sdbcreate.dsp",
+        "kexcontrol/kexcontrol.dsp",
+    ]
+    projects = args.projects or default_projects
+
+    ok = True
+    for rel in projects:
+        dsp = root / rel
+        if not dsp.exists():
+            print("MISSING", dsp, file=sys.stderr)
+            ok = False
+            continue
+        if not build_project(root, dsp, config, [], [], args.dry_run):
+            ok = False
+            if not args.dry_run:
+                break
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

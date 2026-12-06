@@ -25,6 +25,8 @@
 #include "resolver.h"
 #include "SettingsDB.h"
 
+#ifdef _DEBUG
+
 void kexDbgDumpConfigurations(void)
 {
 	apiconfmgr.dump_configurations();
@@ -39,3 +41,5 @@ void kexDbgDumpAppSettings(void)
 {
 	SettingsDB::instance.dump_db();
 }
+
+#endif /* _DEBUG */

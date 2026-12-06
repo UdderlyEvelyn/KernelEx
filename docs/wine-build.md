@@ -113,3 +113,32 @@ All three toolchain pieces are now demonstrated under Wine:
 - VxD via VC6 + Win98 DDK headers/libs (`VKrnlEx.vxd` built).
 
 Remaining for a complete build: core/apilibs (`.dsp` harness needed), PSDK 2003 headers for some modules, NSIS installer, and runtime validation in Win98/ME.
+
+## DSP build harness (2026-12-06)
+
+Added `tools/wine_dsp_build.py` — a small, auditable .dsp parser that emits and runs
+VC6 `cl.exe`/`rc.exe`/`link.exe` commands under Wine. It handles:
+- Release configuration selection by suffix (`Win32 Release`);
+- source/header/def/resource lists, exclude flags, compiler/linker/resource flags;
+- the core project's custom `k32ord.lib` build step;
+- include/lib paths for VC98, MFC/ATL, Wine prefix, and optional `C:\PSDK2003`.
+
+Source portability fixes made to allow release builds with VC98/Win98 DDK headers:
+- `common/msvc_quirks.h`: add `UINT16` and `WAITORTIMERCALLBACK` compat typedefs.
+- `common/kexcoresdk.h`: define no-op debug macros for `KEXCORE_EXPORTS` release.
+- `core/debugproto.cpp`: guard debug-dump functions with `_DEBUG`.
+- `core/kexcoresdk.cpp`: implement declared-but-missing `kexGetKernelExDirectory()`.
+
+Build results with this harness:
+- OK: `prep.exe`, `core/Release/KernelEx.dll`, `common/KernelEx.lib`.
+- Kexbasen/kexbases still blocked on PSDK 2003 types (`WT_*`, `InterlockedCompareExchange` overloads, etc.).
+- sheet blocked on `TTS_BALLOON`; verify blocked on `PNMLINK`/`LITEM`/`ICC_LINK_CLASS`; kexCOM on IShellLink abstract methods.
+- PSDK 2003 installer (`en_platformsdk_win2003.exe`) was downloaded from Archive.org and launched under Wine, but the GUI installer did not complete headlessly; manual CAB/MSI extraction or interactive install remains.
+- NSIS 3.11 portable (`makensis.exe`) works under Wine (`/VERSION` -> v3.11), but installer compilation not yet attempted.
+
+Recommended order once PSDK headers are staged:
+1. run `prep.exe` on `apilibs/kexbasen` and `apilibs/kexbases` (regenerates apilist .c/.h);
+2. build kexbasen/kexbases/kexCOM/sheet/verify/kexcontrol with the harness;
+3. build auxiliary DLLs and Kstub825 via their makefiles;
+4. build VxD (already demonstrated);
+5. compile `KernelEx.nsi` with Wine NSIS.

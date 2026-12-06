@@ -237,11 +237,29 @@ _KEXCOREIMP DWORD kexGetCoreCaps();
 #define ASSERT(x) if(!(x)) { kexDebugPrint("Assertion " #x " failed at %s:%d\n", __FILE__, __LINE__); DebugBreak(); }
 #endif
 
+#else /* KEXCORE_EXPORTS */
+
+#ifndef _DEBUG
+#define DBGPRINTF(x)
+#define TRACE(fmt, args)
+#define TRACE_OUT(x)
+#define WARN(fmt, args)
+#define WARN_OUT(x)
+#define ERR(fmt, args)
+#define ERR_OUT(x)
+#define FIXME(fmt, args)
+#define FIXME_OUT(x)
+#define UNIMPLEMENTED
+#define UNIMPLEMENTED2
+#define ASSERT(x)
+#endif
+
+#endif /* KEXCORE_EXPORTS */
+
 #define TRACEW TRACE
 #define WARNW WARN
 #define ERRW ERR
 #define FIXMEW FIXME
-#endif
 
 
 /** kexDebugPrint - output debug message

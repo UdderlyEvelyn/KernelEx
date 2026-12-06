@@ -28,6 +28,17 @@
 #define __MSVC_QUIRKS_H
 
 /* MSVC 6.0 quirks */
+/* PSDK basetsd.h defines UINT16; VC98 alone does not. */
+#ifndef _KEX_UINT16_DEFINED
+#define _KEX_UINT16_DEFINED
+typedef unsigned short UINT16;
+#endif
+
+#ifndef _KEX_WAITORTIMERCALLBACK_DEFINED
+#define _KEX_WAITORTIMERCALLBACK_DEFINED
+typedef void (__stdcall *WAITORTIMERCALLBACK)(void*, unsigned char);
+#endif
+
 #if defined(_MSC_VER) && _MSC_VER < 1201
 
 /* MSVC 6.0 for-loop workaround. */

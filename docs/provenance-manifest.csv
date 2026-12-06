@@ -75,3 +75,9 @@ docs/version-tracking.md,added,Ghidra VT session Kex22Session,Ghidra headless,ma
 docs/kstub825.md,added,Kstub825 binary + INI + Ghidra decompilation,manual,manual synthesis,clean-room scope and limits
 vxd/patch.cpp,patched,Win98 DDK build under Wine with VC98 headers,local build test,manual edit,replaced INT8 with signed char (2 occurrences) for DDK header compatibility
 docs/wine-build.md,updated,DOSBox-X archive inspection + DDK/Wine build tests,manual,manual synthesis,records successful VxD build
+tools/wine_dsp_build.py,added,Visual C++ 6 .dsp files,manual parser,manual synthesis,Wine/VC6 build harness
+common/msvc_quirks.h,patched,VC98 + Win98 DDK header gaps,local build test,manual edit,UINT16 and WAITORTIMERCALLBACK compat typedefs
+common/kexcoresdk.h,patched,VC6 release build of core,local build test,manual edit,no-op debug macros for KEXCORE_EXPORTS release
+core/debugproto.cpp,patched,VC6 release build of core,local build test,manual edit,guard debug dump functions with _DEBUG
+core/kexcoresdk.cpp,patched,link error for kexGetKernelExDirectory,local build test,manual edit,implement registry lookup
+docs/wine-build.md,updated,DSP harness and partial build results,manual,manual synthesis,build status and PSDK/NSIS notes
