@@ -14,11 +14,14 @@ Last updated: 2026-12-06.
 
 - Wine 11.23 (`wine`, `winecfg`).
 - Python 3, 7-Zip (`7z`), `objdump`, Ghidra 12.2 headless (`analyzeHeadless`).
-- Git clone of `https://github.com/itsmattkc/MSVC600` (portable VC6 command-line
-  tools, ~223 MiB). This provides `CL.EXE` 12.00.8804, `LINK.EXE`, `LIB.EXE`,
-  `NMAKE.EXE`, and `RC.EXE`.
-- Optional, for byte-exact SP6 codegen: the `msvc-6.00-9782` tree from
-  `https://github.com/nolffan/toolchains`.
+- Git clone of `https://github.com/itsmattkc/MSVC600` at pinned commit
+  `001c4bafdcf2ef4b474d693acccd35a91e848f40` (portable VC6 SP6 command-line
+  tools, ~223 MiB). This is the same tree that `nolffan/toolchains` builds as
+  `msvc-6.00-9782`. It provides `CL.EXE` 12.00.8804, backend `C2.DLL`
+  12.00.9782 (the SP6 backend), `LINK.EXE`, `LIB.EXE`, `NMAKE.EXE`, and `RC.EXE`.
+  Verified locally: the clone is at the pinned SP6 commit and `C2.DLL` reports
+  `12.00.9782.0`; a hello-world C program compiled, linked, and ran under Wine,
+  and `kexcrt.lib` / `core/Release/KernelEx.dll` built with the same tree.
 
 ### Wine prefix
 
@@ -240,8 +243,9 @@ NSIS 3.11 runs under Wine; the generated installer targets Windows, not Linux.
 
 ## 5. Known issues
 
-- SP5-era `CL.EXE` 12.00.8804 vs requested VC6 SP6: byte-identical output is not
-  guaranteed. Use `nolffan/toolchains` SP6 tree if exact codegen matters.
+- `CL.EXE` reports 12.00.8804 while backend `C2.DLL` reports 12.00.9782; this is
+  normal for the pinned VC6 SP6 tree. Byte-identical output to the 2011 binaries
+  is still not guaranteed because PSDK/library versions and build flags differ.
 - `/Zm800` can hit Wine `VirtualAlloc` conflicts (`C1060`); Ryzom's VC6/Wine
   notes use an IAT `VirtualAlloc` hook + `WINEPRELOADRESERVE`. Current KernelEx
   sources do not use `/Zm800`.
@@ -254,7 +258,9 @@ NSIS 3.11 runs under Wine; the generated installer targets Windows, not Linux.
 ## 6. Sources
 
 - VC6 portable toolchain: <https://github.com/itsmattkc/MSVC600>
-- SP6 toolchain alternative: <https://github.com/nolffan/toolchains>
+- SP6 toolchain source: <https://github.com/nolffan/toolchains> (its `fetch.sh`
+  builds `msvc-6.00-9782` from itsmattkc/MSVC600 pinned commit
+  `001c4bafdcf2ef4b474d693acccd35a91e848f40`).
 - PSDK (installed, April 2005 R2 SP1): Archive.org item linked in section 1.
 - February 2003 PSDK alternative: Archive.org item `msdn-full`,
   `Platform SDK and DDKs/en_platformsdk_win2003.exe`.

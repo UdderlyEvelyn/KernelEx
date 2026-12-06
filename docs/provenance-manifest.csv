@@ -92,3 +92,5 @@ common/msvc_quirks.h,patched,PSDK 2003 installed + VC6 build,local build test,ma
 tools/wine_dsp_build.py,updated,interactive PSDK 2003 install path,local build test,manual edit,auto-detect Microsoft Platform SDK
 docs/wine-build.md,updated,PSDK 2003 interactive install status,manual,manual synthesis,remaining apilist header issue
 docs/linux-build-environment.md,added,Archive.org PSDK/DOSBox-X items + VC6/Wine notes + local build tests,manual,manual synthesis,complete build environment setup guide
+docs/linux-build-environment.md,updated,SP6 compiler verification via itsmattkc/MSVC600 pinned commit + nolffan/toolchains fetch.sh,local test,manual edit,document SP6 C2 12.00.9782
+docs/wine-build.md,updated,SP6 compiler verification,local test,manual edit,correct compiler revision note

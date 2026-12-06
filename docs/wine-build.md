@@ -34,11 +34,13 @@ and `PATH` set to the VC98/Common bin dirs inside `wine cmd /c`:
 
 ## Limitations / caveats
 
-1. **Compiler revision.** The portable tree has CL 12.00.8804 (SP5-era
-   front end / linker 6.00.8447), not exactly the SP6 toolchain requested by
-   `COMPILE.TXT`. Byte-identical output to the 2011 binaries is not guaranteed.
-   The `msvc-6.00-9782` tree from `github.com/nolffan/toolchains` is the SP6
-   command-line toolchain if exact codegen matters.
+1. **Compiler revision.** The portable tree at itsmattkc/MSVC600 pinned commit
+   `001c4bafdcf2ef4b474d693acccd35a91e848f40` is the VC6 SP6 toolchain:
+   `CL.EXE` 12.00.8804 with backend `C2.DLL` 12.00.9782. This is the same tree
+   assembled as `msvc-6.00-9782` by `github.com/nolffan/toolchains`. Tested
+   under Wine: hello-world compile/link/run and KernelEx `kexcrt.lib` /
+   `KernelEx.dll` builds succeed. Byte-identical output is still not guaranteed
+   due to SDK/library and flag differences.
 2. **Large `/Zm` heaps.** VC6 with `/Zm800` can hit Wine `VirtualAlloc`
    address-space conflicts (`C1060`). Ryzom's VC6/Wine notes use an IAT
    `VirtualAlloc` hook plus `WINEPRELOADRESERVE`; KernelEx sources do not
