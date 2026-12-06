@@ -46,6 +46,15 @@ typedef unsigned long DWORD_PTR;
 typedef void (__stdcall *WAITORTIMERCALLBACK)(void*, unsigned char);
 #endif
 
+/* Handles used in generated apilist headers before windows.h is parsed. */
+#ifndef _KEX_MONITOR_HANDLE_DEFINED
+#define _KEX_MONITOR_HANDLE_DEFINED
+typedef struct HMONITOR__ *HMONITOR;
+typedef void* HDEVNOTIFY;
+struct tagMONITORINFO;
+typedef struct tagMONITORINFO *LPMONITORINFO;
+#endif
+
 /* PSDK 2003 constants missing from VC98 headers. */
 #ifndef WT_EXECUTEDEFAULT
 #define WT_EXECUTEDEFAULT             0x00000000
@@ -64,14 +73,6 @@ typedef void (__stdcall *WAITORTIMERCALLBACK)(void*, unsigned char);
 #endif
 #ifndef ICC_LINK_CLASS
 #define ICC_LINK_CLASS 0x00008000
-#endif
-
-/* Calendar APIs absent from VC98 winbase/winnls headers. */
-#ifndef _KEX_MONITOR_DEFINED
-#define _KEX_MONITOR_DEFINED
-typedef void* HMONITOR;
-typedef void* HDEVNOTIFY;
-typedef void* LPMONITORINFO;
 #endif
 
 #ifndef _KEX_CALENDAR_API_DEFINED

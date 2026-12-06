@@ -25,6 +25,13 @@
 #ifndef __KEXCORESDK_H
 #define __KEXCORESDK_H
 
+#include <windows.h>
+
+#ifndef _KEX_FWDPROC_DEFINED
+#define _KEX_FWDPROC_DEFINED
+typedef int __stdcall FWDPROC(void);
+#endif
+
 #include "kstructs.h"
 
 #ifdef __cplusplus

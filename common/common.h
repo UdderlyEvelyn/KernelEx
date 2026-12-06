@@ -36,7 +36,10 @@ extern "C" {
 void* __cdecl recalloc(void* ptr, size_t size);
 
 typedef int __stdcall STUB(void);
+#ifndef _KEX_FWDPROC_DEFINED
+#define _KEX_FWDPROC_DEFINED
 typedef int __stdcall FWDPROC(void);
+#endif
 
 #define FASTCALL __fastcall
 

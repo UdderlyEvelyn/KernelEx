@@ -1,6 +1,8 @@
 #ifndef __KSTRUCTS_H
 #define __KSTRUCTS_H
 
+#include <windows.h>
+
 // Kernel32 Objects (WIN98)
 #define WIN98_K32OBJ_SEMAPHORE            0x1
 #define WIN98_K32OBJ_EVENT                0x2

@@ -162,3 +162,23 @@ Build status after PSDK staging:
 - Kexbases, kexCOM, sheet, verify, sdbcreate, kexcontrol not yet re-verified after this stage.
 
 Next: either install PSDK 2003 interactively into the Wine prefix (best fidelity), or continue adding minimal compat declarations for the remaining Win32 structures.
+
+## After interactive PSDK 2003 install (2026-12-06)
+
+PSDK 2003 was installed interactively into Wine at
+`C:\Program Files\Microsoft Platform SDK`; the harness now auto-detects that path
+(falling back to the manually staged `C:\PSDK2003`).
+
+Further source compatibility was added while working through kexbasen:
+- `FWDPROC` moved to `common/kexcoresdk.h` (function typedef, guarded) and
+  `common/common.h` now reuses it;
+- `common/kstructs.h` includes `<windows.h>`;
+- `common/kexcoresdk.h` includes `<windows.h>`;
+- `common/msvc_quirks.h` adds early handle typedefs used by generated apilist headers.
+
+Kexbasen still stops in `uniuser32.c` on monitor/device-notification declarations;
+the generated `_user32_apilist.h` flow needs either a forced `<windows.h>` include
+or PSDK header order adjustments. Core/tooling builds remain OK.
+
+Committing this state; remaining work is to finish the apilist generated-header
+include ordering, then build the remaining DSP projects and NSIS installer.
