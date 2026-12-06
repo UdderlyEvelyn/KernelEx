@@ -167,8 +167,10 @@ def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
             if skip_next:
                 skip_next = False
                 continue
-            if tok.lower() in ("/entry:",):
-                skip_next = True
+            if tok.lower().startswith("/entry:"):
+                # Some DSPs specify an empty /entry:""; drop it entirely.
+                if tok.lower() == "/entry:":
+                    skip_next = True
                 continue
             if tok.startswith("/out:"):
                 continue
@@ -279,7 +281,10 @@ def main():
     args = ap.parse_args()
 
     root = Path(args.root).resolve()
-    config = args.config if args.config.startswith("Win32 ") else "Win32 " + args.config
+    if args.config.startswith("Win32 ") or " - Win32 " in args.config:
+        config = args.config
+    else:
+        config = "Win32 " + args.config
     default_projects = [
         "util/prep/prep.dsp",
         "core/core.dsp",

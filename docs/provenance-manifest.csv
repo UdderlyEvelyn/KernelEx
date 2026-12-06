@@ -118,3 +118,8 @@ tools/build_aux.py,added,per-directory makefile.msv files,metaxor baseline,manua
 auxiliary/kstub825/makefile.msv,updated,local nmake failure,local build test,manual edit,use source def filename as dependency
 auxiliary/psapi/makefile.msv,updated,local link failure,local build test,manual edit,add kexcrt.lib/libc.lib for __chkstk
 docs/wine-build.md,updated,sdbcreate and auxiliary resolution,local build test,manual edit,recorded successful auxiliary/Sdb builds
+ApiHook/ApiLog/ApiLog.dsp,updated,local link failure,local build test,manual edit,use libcmt.lib/libcpMT.lib for VC6 STL _Lockit
+ApiHook/DebugWindow/DebugWindow.cpp,updated,local compile failure,local build test,manual edit,include commdlg.h for OPENFILENAME
+ApiHook/DebugWindow/DebugWindow.dsp,updated,empty /entry:"" broke harness,local build test,manual edit,no source change required; harness now drops empty /entry
+tools/wine_dsp_build.py,updated,APIHOOK config name,local build test,manual edit,support full DSP config names and empty /entry
+docs/wine-build.md,updated,optional API hook build,local build test,manual edit,documented _ENABLE_APIHOOK config

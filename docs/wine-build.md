@@ -200,6 +200,12 @@ Current `tools/wine_dsp_build.py` results from a clean tree:
 - OK: `kexcrt.lib`, `prep.exe`, `core/Release/KernelEx.dll`,
   `apilibs/kexbasen/kexbasen.dll`, `apilibs/kexbases/kexbases.dll`,
   `kexCOM.dll`, `kexcontrol.exe`, `sheet.dll`, `verify.exe`.
+- OK (optional): `core/core.dsp` config `Core - Win32 Release APIHOOK` builds
+  `core/Release_APIHOOK/KernelEx.dll` with `_ENABLE_APIHOOK`; the default
+  `Win32 Release` build does not include it. `ApiHook/ApiLog/ApiLog.dsp` and
+  `ApiHook/DebugWindow/DebugWindow.dsp` also build from source. The hook DLL
+  must be named `kexApiHook.dll` (or registered via `ApiHookPath`); core does
+  not load the files named `ApiHook.dll`/`ApiLog.exe` directly.
 - OK: `util/sdbcreate/sdbcreate.exe`. The SDK/DDK does not ship an Sdb API
   import library, but the project already supplies `sdbapi.h` and `sdbapi.def`;
   `sdbapi_stdcall.def` adds the decorated stdcall names needed by VC6's

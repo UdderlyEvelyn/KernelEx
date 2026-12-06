@@ -37,6 +37,22 @@ Recovered binary artifacts (not rebuilt from this source tree):
 - CORE.INI - from the current source tree, with the speculative Kstub825 entry.
 - Kstub825.ini - from Kex22_26pre2.7z.
 
+Optional API hook build
+-----------------------
+The default KernelEx.dll in bin/ is the normal Release build and does not
+include the API-hook infrastructure. An optional build is provided in
+optional/:
+
+- KernelEx-APIHOOK.dll - core built with _ENABLE_APIHOOK
+  (core.dsp config "Core - Win32 Release APIHOOK").
+- kexApiHook.dll - the API logging hook DLL, built from ApiHook/ApiLog/ApiLog.dsp.
+  Copy/rename it into C:\WINDOWS\KERNELEX (or set HKLM\Software\KernelEx\ApiHookPath).
+- DebugWindow.exe - window-mode log receiver built from ApiHook/DebugWindow.
+
+To use it: replace KernelEx.dll with KernelEx-APIHOOK.dll and place
+kexApiHook.dll in the KernelEx directory. Set KEXAPILOG_OUTPUT to file, window
+or debug to select the log output. This is experimental and untested at runtime.
+
 Known limitations
 -----------------
 - Several source files missing from the recovered Kex22 partial drops were

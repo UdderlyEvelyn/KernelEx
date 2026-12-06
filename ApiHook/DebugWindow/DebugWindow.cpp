@@ -21,6 +21,7 @@
 
 #include <windows.h>
 #include <commctrl.h>
+#include <commdlg.h>
 #include <malloc.h>
 #include "DebugWindow.h"
 #include "resource.h"
