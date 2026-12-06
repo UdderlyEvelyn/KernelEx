@@ -146,7 +146,7 @@ DWORD Patch::decode_jmp(DWORD addr, int len)
 	if (code[0] == 0xeb)
 	{
 		if (len && len == 2 || !len)
-		return (DWORD)((DWORD)code + 2 + *(INT8*)(code + 1));
+		return (DWORD)((DWORD)code + 2 + *(signed char*)(code + 1));
 	}
 	/* JMP rel32 */
 	else if (code[0] == 0xe9)
@@ -164,7 +164,7 @@ DWORD Patch::decode_jmp(DWORD addr, int len)
 	else if (code[0] >= 0x70 && code[0] < 0x7f || code[0] == 0xe3)
 	{
 		if (len && len == 2 || !len)
-		return (DWORD)((DWORD)code + 2 + *(INT8*)(code + 1));
+		return (DWORD)((DWORD)code + 2 + *(signed char*)(code + 1));
 	}
 	/* Jxx rel32 */
 	else if (code[0] == 0x0f && code[1] >= 0x80 && code[1] <= 0x8f)

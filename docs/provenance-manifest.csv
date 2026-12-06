@@ -73,3 +73,5 @@ auxiliary/kstub825/Kstub825.ini,added,updates/jumper/kex22-thread-attachments/pa
 updates/jumper/Kstub825.dll,added,updates/jumper/kex22-thread-attachments/page/54/Kex22_26pre2.7z,extracted copy,original binary for audit
 docs/version-tracking.md,added,Ghidra VT session Kex22Session,Ghidra headless,manual synthesis,VT method/results/limits
 docs/kstub825.md,added,Kstub825 binary + INI + Ghidra decompilation,manual,manual synthesis,clean-room scope and limits
+vxd/patch.cpp,patched,Win98 DDK build under Wine with VC98 headers,local build test,manual edit,replaced INT8 with signed char (2 occurrences) for DDK header compatibility
+docs/wine-build.md,updated,DOSBox-X archive inspection + DDK/Wine build tests,manual,manual synthesis,records successful VxD build

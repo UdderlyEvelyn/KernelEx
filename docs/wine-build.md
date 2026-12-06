@@ -70,3 +70,46 @@ header/SDK strategy, a `.dsp` build harness (or working `MSDEV.EXE /MAKE`),
 and a solution for the Win98 DDK/VxD project. The practical hybrid is:
 build ring-3 modules under Wine, build `VKrnlEx.vxd` in a Win98/Win2K DDK VM,
 and assemble the installer with NSIS (native Linux makensis or Wine).
+
+## Win98 DDK under Wine (2026-12-06 follow-up)
+
+The Archive.org item `windows-98-in-dosbox-x` was inspected:
+- `W98Soft&Drives.zip` (410 MiB) contains only runtime software (DirectX, IE6, JRE, graphics drivers, unofficial SP), no VC/DDK.
+- `WinBox 98 SE.zip` (670 MiB) contains DOSBox-X + a 4.29 GB FAT32 Win98 SE image, no VC/DDK. The uploader explicitly says it is not a viable VM substitute.
+- The image boots via `imgmount 0 win98c.img -t floppy -fs none`, `imgmount 2 windows98.img -size 512,63,255,522 -t hdd -fs none`, `boot c:`.
+
+Instead of booting that image, the Win98 DDK installer was run under Wine:
+- Downloaded `98DDK.rar` from `https://tenox.pdp-11.net/os/win9x/98DDK.rar`, extracted `98DDK.EXE`, ran `setup.exe` under Wine → `C:\98DDK` (full DDK tree: bin, inc/win98, lib/i386/free, src, doc).
+- Staged portable VC6 to `C:\MSVC600` in the Wine prefix.
+- `setenv.bat` still reports "Installation of MSVC not detected" because VC6 is not registered in the Wine registry, so the environment was set manually.
+
+### VxD build (successful)
+
+From a copy of `vxd/`, with:
+
+```
+PATH=C:\98DDK\bin;C:\MSVC600\VC98\Bin;C:\MSVC600\Common\MSDev98\Bin;%PATH%
+INCLUDE=C:\98DDK\inc\win98;C:\MSVC600\VC98\Include
+LIB=C:\98DDK\lib\i386\free;C:\MSVC600\VC98\Lib
+```
+
+then:
+
+```
+CL.EXE /nologo /W3 /O1 /D NDEBUG /I C:\98DDK\inc\win98 /c vxdmain.cpp patch.cpp patch_ifsmgr.cpp patch_kernel32.cpp pemanip.cpp util.c
+LINK.EXE /nologo /map /machine:I386 /nodefaultlib /out:Release\VKrnlEx.vxd /vxd /ignore:4078 /ignore:4039 vxdmain.obj patch.obj patch_ifsmgr.obj patch_kernel32.obj pemanip.obj util.obj vxdwraps.clb libc.lib
+```
+
+Result: `Release/VKrnlEx.vxd` (13 KB, `MS-DOS executable, LE for MS Windows 4.00 (VxD static)`).
+Warnings: `LNK4212` says `.bss`, `.rdata`, `.data` have unknown VxD section types; image may not load. This is normal for the old linker/DDK combination here and needs runtime validation on Win98/ME.
+
+Source fix applied: `vxd/patch.cpp` used `INT8`, which the Win98 DDK headers do not define; replaced with `signed char` (2 occurrences). Semantically identical.
+
+## Updated conclusion
+
+All three toolchain pieces are now demonstrated under Wine:
+- ring-3 modules (`kexcrt.lib`, `msimg32.dll`, `pdh.dll`) via VC6/NMAKE;
+- auxiliary psapi objects via VC6;
+- VxD via VC6 + Win98 DDK headers/libs (`VKrnlEx.vxd` built).
+
+Remaining for a complete build: core/apilibs (`.dsp` harness needed), PSDK 2003 headers for some modules, NSIS installer, and runtime validation in Win98/ME.
