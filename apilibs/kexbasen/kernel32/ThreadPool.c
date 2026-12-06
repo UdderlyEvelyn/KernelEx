@@ -23,6 +23,13 @@
 #include <malloc.h>
 #include "shlord.h"
 
+/* VC98 declares only the PVOID* InterlockedCompareExchange overload. */
+#define InterlockedCompareExchange(dest, exchange, comparand) \
+	((long)InterlockedCompareExchange((void**)(dest), \
+		(void*)(long)(exchange), (void*)(long)(comparand)))
+#define InterlockedExchangePointer(dest, value) \
+	((void*)InterlockedExchange((long*)(dest), (long)(long)(value)))
+
 /*
  *  The following functions are implemented:
  *  QueueUserWorkItem (with SHLWAPI.SHQueueUserWorkItem)

@@ -81,3 +81,7 @@ common/kexcoresdk.h,patched,VC6 release build of core,local build test,manual ed
 core/debugproto.cpp,patched,VC6 release build of core,local build test,manual edit,guard debug dump functions with _DEBUG
 core/kexcoresdk.cpp,patched,link error for kexGetKernelExDirectory,local build test,manual edit,implement registry lookup
 docs/wine-build.md,updated,DSP harness and partial build results,manual,manual synthesis,build status and PSDK/NSIS notes
+common/msvc_quirks.h,patched,PSDK 2003 + VC98 header gaps,local build test,manual edit,ULONG_PTR/MONITOR/WT/calendar declarations
+apilibs/kexbasen/kernel32/ThreadPool.c,patched,VC98 InterlockedCompareExchange overload gap,local build test,manual edit,LONG-based Interlocked compat macros
+tools/wine_dsp_build.py,updated,PSDK 2003 staged include/lib paths,local build test,manual edit,optional PSDK paths
+docs/wine-build.md,updated,PSDK manual staging results,manual,manual synthesis,build status

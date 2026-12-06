@@ -142,3 +142,23 @@ Recommended order once PSDK headers are staged:
 3. build auxiliary DLLs and Kstub825 via their makefiles;
 4. build VxD (already demonstrated);
 5. compile `KernelEx.nsi` with Wine NSIS.
+
+## PSDK 2003 staging (manual)
+
+The PSDK 2003 installer hangs under Wine, but its CAB payloads were extracted manually:
+- `en_platformsdk_win2003.exe` extracted with 7-Zip.
+- All `setup/*.cab` files unpacked; MSI-embedded headers/libs were renamed from
+  `<Name>_<ext>.<GUID>` to `<Name>.<ext>` into a staging tree.
+- Staged `Include/` and `Lib/` to `C:\PSDK2003` in the Wine prefix.
+- `msiexec /a|/i` of individual component MSIs failed with exit 67; manual CAB extraction is the working route.
+
+Additional VC6/PSDK compat definitions were added to `common/msvc_quirks.h`
+(`ULONG_PTR`, `MONITOR` handles, `WT_*`, calendar API declarations) and
+`apilibs/kexbasen/kernel32/ThreadPool.c` (`Interlocked*` compat macros).
+
+Build status after PSDK staging:
+- OK: `prep.exe`, `core/Release/KernelEx.dll`, `common/KernelEx.lib`.
+- Kexbasen still needs more `MONITORINFO`/`MONITORINFOEX` struct definitions and device-notification declarations from PSDK; automatic renaming of PSDK headers leaves some header collisions with VC98, so PSDK is kept after VC98 in the include path and compat definitions are added incrementally.
+- Kexbases, kexCOM, sheet, verify, sdbcreate, kexcontrol not yet re-verified after this stage.
+
+Next: either install PSDK 2003 interactively into the Wine prefix (best fidelity), or continue adding minimal compat declarations for the remaining Win32 structures.

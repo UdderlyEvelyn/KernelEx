@@ -34,10 +34,58 @@
 typedef unsigned short UINT16;
 #endif
 
+#ifndef _KEX_ULONG_PTR_DEFINED
+#define _KEX_ULONG_PTR_DEFINED
+typedef unsigned long ULONG_PTR;
+typedef long LONG_PTR;
+typedef unsigned long DWORD_PTR;
+#endif
+
 #ifndef _KEX_WAITORTIMERCALLBACK_DEFINED
 #define _KEX_WAITORTIMERCALLBACK_DEFINED
 typedef void (__stdcall *WAITORTIMERCALLBACK)(void*, unsigned char);
 #endif
+
+/* PSDK 2003 constants missing from VC98 headers. */
+#ifndef WT_EXECUTEDEFAULT
+#define WT_EXECUTEDEFAULT             0x00000000
+#define WT_EXECUTEINIOTHREAD          0x00000001
+#define WT_EXECUTEINUITHREAD          0x00000002
+#define WT_EXECUTEINWAITTHREAD        0x00000004
+#define WT_EXECUTEONLYONCE            0x00000008
+#define WT_EXECUTELONGFUNCTION        0x00000010
+#define WT_EXECUTEINTIMERTHREAD       0x00000020
+#define WT_EXECUTEINPERSISTENTTHREAD  0x00000080
+#define WT_TRANSFER_IMPERSONATION     0x00000100
+#endif
+
+#ifndef TTS_BALLOON
+#define TTS_BALLOON 0x40
+#endif
+#ifndef ICC_LINK_CLASS
+#define ICC_LINK_CLASS 0x00008000
+#endif
+
+/* Calendar APIs absent from VC98 winbase/winnls headers. */
+#ifndef _KEX_MONITOR_DEFINED
+#define _KEX_MONITOR_DEFINED
+typedef void* HMONITOR;
+typedef void* HDEVNOTIFY;
+typedef void* LPMONITORINFO;
+#endif
+
+#ifndef _KEX_CALENDAR_API_DEFINED
+#define _KEX_CALENDAR_API_DEFINED
+int __stdcall GetCalendarInfoA(unsigned long Locale, unsigned long Calendar,
+	unsigned long CalType, char* lpCalData, int cchData, unsigned long* lpValue);
+int __stdcall GetCalendarInfoW(unsigned long Locale, unsigned long Calendar,
+	unsigned long CalType, unsigned short* lpCalData, int cchData, unsigned long* lpValue);
+int __stdcall SetCalendarInfoA(unsigned long Locale, unsigned long Calendar,
+	unsigned long CalType, const char* lpCalData);
+int __stdcall SetCalendarInfoW(unsigned long Locale, unsigned long Calendar,
+	unsigned long CalType, const unsigned short* lpCalData);
+#endif
+
 
 #if defined(_MSC_VER) && _MSC_VER < 1201
 

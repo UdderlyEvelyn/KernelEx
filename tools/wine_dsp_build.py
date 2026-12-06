@@ -176,9 +176,11 @@ def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
     bat = []
     bat.append("@echo off")
     bat.append("set PATH=" + VC + ";" + COMMON_BIN + ";C:\\98DDK\\bin;%PATH%")
-    incs = [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include", r"C:\MSVC600\VC98\ATL\Include", win_path(root / "common"), DDK_INC] + extra_includes
-    libs = [r"C:\MSVC600\VC98\Lib", r"C:\MSVC600\VC98\MFC\Lib", win_path(root / "output-i386" / "Release")] + extra_libs
-    if Path(r"C:\PSDK2003\Include").exists():
+    incs = [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include",
+            r"C:\MSVC600\VC98\ATL\Include", win_path(root / "common"), DDK_INC]
+    libs = [r"C:\MSVC600\VC98\Lib", r"C:\MSVC600\VC98\MFC\Lib",
+            win_path(root / "output-i386" / "Release")]
+    if (Path.home() / ".wine/drive_c/PSDK2003/Include").exists():
         incs.append(PSDK_INC)
         libs.append(PSDK_LIB)
     bat.append("set INCLUDE=" + ";".join(incs))
