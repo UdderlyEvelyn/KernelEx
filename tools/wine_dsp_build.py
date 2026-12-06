@@ -103,6 +103,9 @@ def output_name(dsp, link, target_type):
 
 def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
     cpp, rsc, link, outdir, sources, target_type = parse_dsp(dsp, config)
+    # /YX (automatic PCH) reuses a PCH across differently-configured TUs and
+    # produces stale declarations in VC6; disable it for reproducible builds.
+    cpp = " ".join(t for t in cpp.split() if t.lower() not in ("/yx", "/yx-"))
     proj = dsp.parent
     out = output_name(dsp, link, target_type).replace("\\", "/")
     if out.startswith(outdir + "/"):

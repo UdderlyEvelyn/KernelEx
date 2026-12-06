@@ -1,3 +1,4 @@
+See `docs/linux-build-environment.md` for the full Linux/Wine/DOSBox-X setup guide.
 # KernelEx build under Wine — feasibility notes
 
 Local environment checked 2026-12-06:
