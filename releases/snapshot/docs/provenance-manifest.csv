@@ -123,3 +123,12 @@ ApiHook/DebugWindow/DebugWindow.cpp,updated,local compile failure,local build te
 ApiHook/DebugWindow/DebugWindow.dsp,updated,empty /entry:"" broke harness,local build test,manual edit,no source change required; harness now drops empty /entry
 tools/wine_dsp_build.py,updated,APIHOOK config name,local build test,manual edit,support full DSP config names and empty /entry
 docs/wine-build.md,updated,optional API hook build,local build test,manual edit,documented _ENABLE_APIHOOK config
+vxd/patch.cpp,updated,local compile failure,local build test,manual edit,include stdlib.h for abort
+vxd/vxd.dsp,updated,local link failures,local build test,manual edit,static CRT to avoid msvcrt imports
+tools/wine_dsp_build.py,updated,VxD DDK library path,local build test,manual edit,add 98DDK lib to LIB
+releases/README-snapshot.txt,updated,no recovered binaries shipped,local audit,manual edit,removed recovered ApiHook/ApiLog and clarified KernelEx.sdb
+util/sdbcreate/sdbapi_stdcall.def,updated,apphelp.dll undecorated exports,user-provided apphelp.dll 10.0.14393.0 + sdbapi.h,manual edit,decorated stdcall names for llvm-dlltool --kill-at
+tools/wine_dsp_build.py,updated,VC6 LIB import-name mismatch,local link test,manual edit,generate sdbapi.lib with llvm-dlltool --kill-at
+tools/regen_sdb.py,added,local Wine regeneration of KernelEx.sdb,manual synthesis,manual script,run sdbcreate with native apphelp.dll override
+util/sdbcreate/sdbdb/KernelEx.sdb,regenerated,sdbdb inputs + sdbcreate.exe + user-provided apphelp.dll,local regen test,direct regeneration,4 header bytes differ from original; reg files identical
+docs/wine-build.md,updated,sdbcreate native apphelp success,local regen test,manual edit,documented llvm-dlltool and WINEDLLOVERRIDES

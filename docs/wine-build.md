@@ -224,8 +224,17 @@ Current `tools/wine_dsp_build.py` results from a clean tree:
 
 `sdbcreate.exe` is a developer utility, not part of the runtime snapshot: it
 reads `util/sdbcreate/sdbdb/kexsdb.ini` plus the `.mst` transforms and emits
-`KernelEx.sdb`. Its own readme says it requires Windows NT 6.0 or newer, so it
-can only be run on Vista/7+, not Windows 98/ME.
+`KernelEx.sdb`. Its own readme says it requires Windows NT 6.0 or newer. It
+was successfully run under Wine with a user-provided 32-bit Windows 10
+apphelp.dll (10.0.14393.0) via `tools/regen_sdb.py`, using
+`WINEDLLOVERRIDES=apphelp=n` so the native DLL replaces Wine's built-in stub.
+The import library must be generated with `llvm-dlltool --kill-at`: VC6's
+`LIB.EXE` emits decorated import names that apphelp.dll does not export.
+
+The regenerated `kexsdb.i.reg`/`kexsdb.u.reg` are byte-identical to the
+originals. `KernelEx.sdb` differs in four header bytes (format version 3 vs
+the original 2, plus two bytes at offset 662); this is attributed to the newer
+apphelp version and is unvalidated at runtime.
 
 Sources missing from the recovered Kex22 partial drops were reconstructed from
 the generated apilists, the released KEXBASEN/KEXBASES map files, and jumper's

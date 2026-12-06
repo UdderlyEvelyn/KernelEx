@@ -36,8 +36,10 @@ Source-built in this reconstruction (VC6 SP6 under Wine, February 2003 PSDK):
 Recovered or non-generated data (no recovered binaries are shipped):
 - CORE.INI - from the current source tree, with the speculative Kstub825 entry.
 - Kstub825.ini - from Kex22_26pre2.7z.
-- sdbdb/KernelEx.sdb - generated shim database; inputs (.ini/.mst/.reg) and
-  the generator source are present, but the output was not regenerated here.
+- sdbdb/KernelEx.sdb - regenerated with tools/regen_sdb.py and a user-provided
+  32-bit Windows 10 apphelp.dll (10.0.14393.0). The .i.reg/.u.reg outputs are
+  byte-identical to the originals; the .sdb differs in 4 header bytes because
+  this apphelp version writes format version 3 instead of the original 2.
 
 Optional API hook build
 -----------------------
@@ -63,9 +65,9 @@ Known limitations
 - kexcore_extra.c supplies fallback definitions for Core APIs missing from the
   4.5.2-era core source. These must be replaced by real Core implementations
   before the snapshot is treated as a faithful Kex22 rebuild.
-- KernelEx.sdb is a prebuilt generated data file: sdbcreate.exe compiles here,
-  but running it requires Vista/7 AppHelp, so the .sdb could not be regenerated
-  in this Linux/Wine environment.
+- KernelEx.sdb was regenerated with a user-provided Windows 10 apphelp.dll.
+  Its 4-byte header difference from the original is unvalidated at runtime;
+  an older Windows 7 SP1 apphelp.dll could be used to compare byte-for-byte.
 - auxiliary/auxiliary.dsp is an External Target (a Visual Studio container with
   no compile/link rules), so it is skipped by the DSP harness; the individual
   DLLs were built from their makefile.msv files via tools/build_aux.py.
