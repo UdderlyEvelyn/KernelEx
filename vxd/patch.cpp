@@ -21,6 +21,7 @@
 
 #include <windows.h>
 #include <cassert>
+#include <stdlib.h>
 #include "patch.h"
 #include "debug.h"
 

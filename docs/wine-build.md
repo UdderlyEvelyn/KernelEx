@@ -218,7 +218,9 @@ Current `tools/wine_dsp_build.py` results from a clean tree:
   `nmake /f makefile.msv ide`; there are no compile/link rules for the harness
   to parse. It is not a missing-source problem — build the per-DLL makefiles
   with `tools/build_aux.py` instead.
-- `VKrnlEx.vxd` remains a DDK/VM build (previously built separately).
+- OK: `vxd/vxd.dsp` now builds `vxd/Release/VKrnlEx.vxd` via the harness
+  after adding `<stdlib.h>` to `vxd/patch.cpp`, using static CRT (`/MT`) and
+  adding the Win98 DDK lib directory to `LIB`.
 
 `sdbcreate.exe` is a developer utility, not part of the runtime snapshot: it
 reads `util/sdbcreate/sdbdb/kexsdb.ini` plus the `.mst` transforms and emits

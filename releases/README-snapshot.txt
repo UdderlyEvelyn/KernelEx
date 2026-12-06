@@ -23,19 +23,21 @@ Installation (overlay style)
 File provenance
 ---------------
 Source-built in this reconstruction (VC6 SP6 under Wine, February 2003 PSDK):
-- KernelEx.dll, VKrnlEx.vxd (VxD built with the Win98 DDK separately).
+- KernelEx.dll, VKrnlEx.vxd (VxD built with the Win98 DDK via vxd.dsp).
 - kexbasen.dll, kexbases.dll, KexCOM.dll, sheet.dll, Verify.exe,
   kexcontrol.exe, Kstub825.dll.
 - Auxiliary DLLs: MSIMG32.DLL, PDH.DLL, PSAPI.DLL, USERENV.DLL,
   UXTHEME.DLL, WTSAPI32.DLL (built with tools/build_aux.py).
+- Optional API-hook builds are in optional/ (see below).
 - Developer tools (not installed): prep.exe, sdbcreate.exe.
-  The sdbdb/ directory contains the inputs used by sdbcreate to emit
-  KernelEx.sdb; sdbcreate requires Windows NT 6.0+ to run.
+  sdbcreate.exe builds here; running it to regenerate KernelEx.sdb requires
+  Windows NT 6.0+ because it uses the AppHelp Sdb API.
 
-Recovered binary artifacts (not rebuilt from this source tree):
-- ApiHook.dll, ApiLog.exe - from the 4.5.2019.24 package.
+Recovered or non-generated data (no recovered binaries are shipped):
 - CORE.INI - from the current source tree, with the speculative Kstub825 entry.
 - Kstub825.ini - from Kex22_26pre2.7z.
+- sdbdb/KernelEx.sdb - generated shim database; inputs (.ini/.mst/.reg) and
+  the generator source are present, but the output was not regenerated here.
 
 Optional API hook build
 -----------------------
@@ -61,8 +63,9 @@ Known limitations
 - kexcore_extra.c supplies fallback definitions for Core APIs missing from the
   4.5.2-era core source. These must be replaced by real Core implementations
   before the snapshot is treated as a faithful Kex22 rebuild.
-- util/sdbcreate/sdbcreate is blocked by the missing Application Compatibility
-  Sdb API; its binary is not included.
+- KernelEx.sdb is a prebuilt generated data file: sdbcreate.exe compiles here,
+  but running it requires Vista/7 AppHelp, so the .sdb could not be regenerated
+  in this Linux/Wine environment.
 - auxiliary/auxiliary.dsp is an External Target (a Visual Studio container with
   no compile/link rules), so it is skipped by the DSP harness; the individual
   DLLs were built from their makefile.msv files via tools/build_aux.py.

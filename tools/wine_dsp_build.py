@@ -207,7 +207,7 @@ def build_project(root, dsp, config, extra_includes, extra_libs, dry_run):
     incs += [r"C:\MSVC600\VC98\Include", r"C:\MSVC600\VC98\MFC\Include",
              r"C:\MSVC600\VC98\ATL\Include", win_path(root / "common"), DDK_INC]
     libs += [r"C:\MSVC600\VC98\Lib", r"C:\MSVC600\VC98\MFC\Lib",
-             win_path(root / "output-i386" / "Release")]
+             win_path(root / "output-i386" / "Release"), DDK_LIB]
     if not (Path.home() / ".wine/drive_c/PSDK_Feb2003/Include").exists():
         if (Path.home() / ".wine/drive_c/Program Files/Microsoft Platform SDK/Include").exists():
             incs.append(PSDK_INC)

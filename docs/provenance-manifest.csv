@@ -123,3 +123,7 @@ ApiHook/DebugWindow/DebugWindow.cpp,updated,local compile failure,local build te
 ApiHook/DebugWindow/DebugWindow.dsp,updated,empty /entry:"" broke harness,local build test,manual edit,no source change required; harness now drops empty /entry
 tools/wine_dsp_build.py,updated,APIHOOK config name,local build test,manual edit,support full DSP config names and empty /entry
 docs/wine-build.md,updated,optional API hook build,local build test,manual edit,documented _ENABLE_APIHOOK config
+vxd/patch.cpp,updated,local compile failure,local build test,manual edit,include stdlib.h for abort
+vxd/vxd.dsp,updated,local link failures,local build test,manual edit,static CRT to avoid msvcrt imports
+tools/wine_dsp_build.py,updated,VxD DDK library path,local build test,manual edit,add 98DDK lib to LIB
+releases/README-snapshot.txt,updated,no recovered binaries shipped,local audit,manual edit,removed recovered ApiHook/ApiLog and clarified KernelEx.sdb
