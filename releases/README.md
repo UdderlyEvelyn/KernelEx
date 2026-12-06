@@ -12,7 +12,7 @@ instructions, provenance and caveats.
 Verify with:
 
 ```sh
-sha256sum -c KernelEx-reconstruction-2026-12-06.7z.sha256
+sha256sum -c releases/KernelEx-reconstruction-2026-12-06.7z.sha256
 ```
 
 ## Earlier artifacts

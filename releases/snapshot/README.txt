@@ -8,14 +8,21 @@ disposable VM.
 Requirements (not included)
 ---------------------------
 - Official KernelEx 4.5.2 installed first.
-- The 4.5.2016.18 full update must already be installed before applying the
-  26pre2-era files (per the recovered Kex22 26pre2 readme).
+- The upstream Kex22 26pre2 readme requires the 4.5.2016.18 full update to be
+  installed before its overlay files; we have not validated that requirement
+  independently.
 - Unicows 1.1.3790.0 should be installed in Windows\System.
 - Backup C:\WINDOWS\KERNELEX before copying these files.
 
+This baseline requirement is inherited verbatim from the recovered Kex22
+26pre2 readme, which shipped these files as an overlay rather than a standalone
+install. It has not been independently validated here. The 26pre2 readme also
+used KexMpr-.reg / KexMpr+.reg to disable and re-enable KernelEx during the
+update; those registry files are not included in this snapshot.
+
 Installation (overlay style)
 ----------------------------
-1. Install KernelEx 4.5.2 and the 4.5.2016.18 full update.
+1. (Upstream overlay path) Install KernelEx 4.5.2 and the 4.5.2016.18 full update.
 2. Reboot.
 3. Copy the contents of bin\ into C:\WINDOWS\KERNELEX.
 4. Reboot again.
@@ -29,8 +36,8 @@ Source-built in this reconstruction (VC6 SP6 under Wine, February 2003 PSDK):
 - Auxiliary DLLs: MSIMG32.DLL, PDH.DLL, PSAPI.DLL, USERENV.DLL,
   UXTHEME.DLL, WTSAPI32.DLL (built with tools/build_aux.py).
 - Optional API-hook builds are in optional/ (see below).
-- Developer tools (not installed): prep.exe, sdbcreate.exe.
-  sdbcreate.exe builds here; running it to regenerate KernelEx.sdb requires
+- Developer tools (not installed): tools\prep.exe, tools\sdbcreate.exe.
+  Both build here; running sdbcreate.exe to regenerate KernelEx.sdb requires
   Windows NT 6.0+ because it uses the AppHelp Sdb API.
 
 Recovered or non-generated data (no recovered binaries are shipped):
@@ -38,8 +45,8 @@ Recovered or non-generated data (no recovered binaries are shipped):
 - Kstub825.ini - from Kex22_26pre2.7z.
 - sdbdb/KernelEx.sdb - regenerated with tools/regen_sdb.py and a user-provided
   32-bit Windows 10 apphelp.dll (10.0.14393.0). The .i.reg/.u.reg outputs are
-  byte-identical to the originals; the .sdb differs in 4 header bytes because
-  this apphelp version writes format version 3 instead of the original 2.
+  byte-identical to the originals; the .sdb differs in four bytes (including
+  the SDB header version, 3 instead of the original 2) because of that DLL.
 
 Optional API hook build
 -----------------------
@@ -66,7 +73,7 @@ Known limitations
   4.5.2-era core source. These must be replaced by real Core implementations
   before the snapshot is treated as a faithful Kex22 rebuild.
 - KernelEx.sdb was regenerated with a user-provided Windows 10 apphelp.dll.
-  Its 4-byte header difference from the original is unvalidated at runtime;
+  Its four-byte difference from the original is unvalidated at runtime;
   an older Windows 7 SP1 apphelp.dll could be used to compare byte-for-byte.
 - auxiliary/auxiliary.dsp is an External Target (a Visual Studio container with
   no compile/link rules), so it is skipped by the DSP harness; the individual
@@ -75,6 +82,7 @@ Known limitations
 - No runtime testing in Windows 98/ME was performed.
 
 Documentation in docs/ describes the build environment, binary analysis,
-Ghidra version tracking, Kstub825 reconstruction, and provenance.
+Ghidra version tracking, Kstub825 reconstruction, speculative ports, and
+provenance.
 
 See SHA256SUMS for artifact hashes.
